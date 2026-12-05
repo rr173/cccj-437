@@ -41,6 +41,15 @@ def fresh_state() -> dict[str, Any]:
         "mandates": [],
         "matches": [],
         "ledger": [],
+        # 应收补贴垫款（advance lending）——金额一律整数分
+        "lenders": [],
+        "lender_fundings": [],
+        "advances": [],
+        "advance_receipts": [],
+        "store_dues": [],
+        "store_repayments": [],
+        "payment_receipts": [],
+        "payment_receipt_ops": [],
     }
 
 

@@ -1,18 +1,25 @@
 {
   "meta": {
-    "created_at": "2026-12-05T07:31:08",
+    "created_at": "2026-12-05T16:00:45",
     "seq": {
-      "LED": 24,
-      "SRC": 9,
-      "HOLD": 13,
+      "LED": 30,
+      "SRC": 10,
+      "HOLD": 14,
       "SPL": 1,
-      "RES": 7,
-      "RCP": 6,
-      "CHG": 6,
-      "PAY": 6,
-      "INV": 1,
-      "RCV": 1,
-      "MIG": 1
+      "RES": 9,
+      "RCP": 8,
+      "CHG": 8,
+      "PAY": 8,
+      "INV": 2,
+      "RCV": 4,
+      "MIG": 1,
+      "LF": 2,
+      "ADL": 8,
+      "ADV": 2,
+      "STR": 2,
+      "PRC": 1,
+      "DUET": 1,
+      "SRP": 1
     }
   },
   "accounts": [
@@ -20,31 +27,31 @@
       "id": "ACCT-WANG",
       "name": "王建国",
       "role": "持券开户人",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ACCT-LI",
       "name": "李晓梅",
       "role": "家人/拆份受让开户人",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ACCT-ZHAO",
       "name": "赵桂兰",
       "role": "持券开户人",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ACCT-SUN",
       "name": "孙师傅",
       "role": "持券开户人",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ACCT-QIAN",
       "name": "钱婶",
       "role": "持券开户人",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     }
   ],
   "markets": [
@@ -52,19 +59,19 @@
       "id": "M-EAST",
       "name": "青溪镇东市",
       "locality": "青溪镇",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "M-WEST",
       "name": "青溪镇西市",
       "locality": "青溪镇",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "M-SOUTH",
       "name": "邻镇南集",
       "locality": "龙门镇",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     }
   ],
   "stores": [
@@ -89,7 +96,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ST-CANTEEN",
@@ -112,7 +119,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ST-LUXE",
@@ -135,7 +142,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ST-OUT-OF-TOWN",
@@ -158,7 +165,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ST-REPAIR-OLD",
@@ -181,7 +188,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ST-REPAIR-NEW",
@@ -204,7 +211,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ST-REPAIR-SHUT",
@@ -213,7 +220,7 @@
       "category": "repair",
       "local_zone": true,
       "status": "closed",
-      "closed_at": "2026-12-05T07:31:09",
+      "closed_at": "2026-12-05T16:00:45",
       "close_reason": "店主年事已高停业",
       "slots": [
         {
@@ -227,7 +234,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "ST-REPAIR-WANG",
@@ -250,7 +257,7 @@
           }
         }
       ],
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     }
   ],
   "contracts": [
@@ -264,7 +271,7 @@
       },
       "renewed_from": null,
       "note": "餐饮份额共同补助担保，按餐饮权益份额计",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "C-REPAIR",
@@ -276,7 +283,7 @@
       },
       "renewed_from": null,
       "note": "当地修补份额担保，按修补权益份额计",
-      "created_at": "2026-12-05T07:31:08"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "C-REPAIR-R2",
@@ -288,7 +295,7 @@
       },
       "renewed_from": "C-REPAIR",
       "note": "续期新资金，不覆盖续期前已用份额",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "C-SWAP-FOOD",
@@ -300,7 +307,7 @@
       },
       "renewed_from": null,
       "note": "",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "C-SWAP-REP",
@@ -312,7 +319,19 @@
       },
       "renewed_from": null,
       "note": "",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
+    },
+    {
+      "id": "C-ADV-REP",
+      "merchant": "青溪修补垫款担保",
+      "market_id": null,
+      "guarantee_total": 500.0,
+      "coverage": {
+        "local_repair": 500.0
+      },
+      "renewed_from": null,
+      "note": "用于演示应收补贴垫款（金额以整数分计）",
+      "created_at": "2026-12-05T16:00:45"
     }
   ],
   "vouchers": [
@@ -330,7 +349,7 @@
       "valid_from": "2026-12-05",
       "valid_to": "2026-12-08",
       "review_until": "2026-12-20",
-      "created_at": "2026-12-05T07:31:08",
+      "created_at": "2026-12-05T16:00:45",
       "shares": [
         {
           "id": "SH-DINE",
@@ -353,7 +372,7 @@
           "max_subsidy": 90.0
         }
       ],
-      "closed_at": "2026-12-05T07:31:09",
+      "closed_at": "2026-12-05T16:00:46",
       "closed_as_of": "2026-12-25T10:00:00"
     },
     {
@@ -369,7 +388,7 @@
       "valid_from": "2026-12-07",
       "valid_to": "2026-12-08",
       "review_until": "2026-12-20",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "shares": [
         {
           "id": "SH-REP-V2",
@@ -382,7 +401,7 @@
           "max_subsidy": 60.0
         }
       ],
-      "closed_at": "2026-12-05T07:31:09",
+      "closed_at": "2026-12-05T16:00:46",
       "closed_as_of": "2026-12-25T10:00:00"
     },
     {
@@ -399,7 +418,7 @@
       "valid_from": "2026-12-05",
       "valid_to": "2026-12-08",
       "review_until": "2026-12-20",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "shares": [
         {
           "id": "SW-DINE",
@@ -437,7 +456,7 @@
       "valid_from": "2026-12-05",
       "valid_to": "2026-12-08",
       "review_until": "2026-12-20",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "shares": [
         {
           "id": "SW-DINE",
@@ -475,7 +494,7 @@
       "valid_from": "2026-12-05",
       "valid_to": "2026-12-08",
       "review_until": "2026-12-20",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "shares": [
         {
           "id": "SW-DINE",
@@ -498,6 +517,34 @@
           "max_subsidy": 60.0
         }
       ]
+    },
+    {
+      "id": "V-ADV-DEMO",
+      "code": "QM-JM-ADV-01",
+      "status": "active",
+      "holder_id": "ACCT-WANG",
+      "locality": "青溪镇",
+      "market_scope": [
+        "M-EAST",
+        "M-WEST"
+      ],
+      "event_date": "2026-12-06",
+      "valid_from": "2026-12-06",
+      "valid_to": "2026-12-08",
+      "review_until": "2026-12-20",
+      "created_at": "2026-12-05T16:00:45",
+      "shares": [
+        {
+          "id": "SH-ADV-REP",
+          "benefit": "local_repair",
+          "units": 1,
+          "unit_cap": 100.0,
+          "rules": {
+            "local_only": true
+          },
+          "max_subsidy": 100.0
+        }
+      ]
     }
   ],
   "holdings": [
@@ -508,7 +555,7 @@
       "account_id": "ACCT-WANG",
       "units": 1,
       "consumed_units": 1,
-      "created_at": "2026-12-05T07:31:08",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -518,7 +565,7 @@
       "account_id": "ACCT-WANG",
       "units": 1,
       "consumed_units": 1,
-      "created_at": "2026-12-05T07:31:08",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -528,7 +575,7 @@
       "account_id": "ACCT-LI",
       "units": 1,
       "consumed_units": 1,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "市集联名券拆给家人"
     },
     {
@@ -538,7 +585,7 @@
       "account_id": "ACCT-ZHAO",
       "units": 1,
       "consumed_units": 1,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -548,7 +595,7 @@
       "account_id": "ACCT-WANG",
       "units": 1,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -558,7 +605,7 @@
       "account_id": "ACCT-WANG",
       "units": 0,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -568,7 +615,7 @@
       "account_id": "ACCT-LI",
       "units": 1,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -578,7 +625,7 @@
       "account_id": "ACCT-LI",
       "units": 0,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -588,7 +635,7 @@
       "account_id": "ACCT-ZHAO",
       "units": 1,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -598,7 +645,7 @@
       "account_id": "ACCT-ZHAO",
       "units": 0,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "发券初始开户人"
     },
     {
@@ -608,7 +655,7 @@
       "account_id": "ACCT-ZHAO",
       "units": 1,
       "consumed_units": 1,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "循环互换转入自委托 MD-W"
     },
     {
@@ -618,7 +665,7 @@
       "account_id": "ACCT-LI",
       "units": 1,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "循环互换转入自委托 MD-Z"
     },
     {
@@ -628,8 +675,18 @@
       "account_id": "ACCT-WANG",
       "units": 1,
       "consumed_units": 0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "note": "循环互换转入自委托 MD-L"
+    },
+    {
+      "id": "HOLD-0014",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "account_id": "ACCT-WANG",
+      "units": 1,
+      "consumed_units": 1,
+      "created_at": "2026-12-05T16:00:45",
+      "note": "发券初始开户人"
     }
   ],
   "sources": [
@@ -644,8 +701,8 @@
       "recovered": 0.0,
       "paid_out": 45.0,
       "status": "closed",
-      "created_at": "2026-12-05T07:31:08",
-      "closed_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45",
+      "closed_at": "2026-12-05T16:00:46"
     },
     {
       "id": "SRC-0002",
@@ -658,8 +715,8 @@
       "recovered": 70.0,
       "paid_out": 155.0,
       "status": "closed",
-      "created_at": "2026-12-05T07:31:08",
-      "closed_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45",
+      "closed_at": "2026-12-05T16:00:46"
     },
     {
       "id": "SRC-0003",
@@ -672,8 +729,8 @@
       "recovered": 0.0,
       "paid_out": 55.0,
       "status": "closed",
-      "created_at": "2026-12-05T07:31:09",
-      "closed_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45",
+      "closed_at": "2026-12-05T16:00:46"
     },
     {
       "id": "SRC-0004",
@@ -686,7 +743,7 @@
       "recovered": 0.0,
       "paid_out": 0.0,
       "status": "open",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "SRC-0005",
@@ -699,7 +756,7 @@
       "recovered": 0.0,
       "paid_out": 55.0,
       "status": "open",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "SRC-0006",
@@ -712,7 +769,7 @@
       "recovered": 0.0,
       "paid_out": 0.0,
       "status": "open",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "SRC-0007",
@@ -725,7 +782,7 @@
       "recovered": 0.0,
       "paid_out": 0.0,
       "status": "open",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "SRC-0008",
@@ -738,7 +795,7 @@
       "recovered": 0.0,
       "paid_out": 0.0,
       "status": "open",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "SRC-0009",
@@ -751,7 +808,21 @@
       "recovered": 0.0,
       "paid_out": 0.0,
       "status": "open",
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
+    },
+    {
+      "id": "SRC-0010",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "benefit": "local_repair",
+      "contract_id": "C-ADV-REP",
+      "reserved_max": 100.0,
+      "topup": 0.0,
+      "recovered": 10.0,
+      "paid_out": 55.0,
+      "status": "open",
+      "created_at": "2026-12-05T16:00:45",
+      "advance_charged_cents": 3500
     }
   ],
   "reservations": [
@@ -770,11 +841,11 @@
       "source": "booking",
       "migrated_from": null,
       "receipt_id": "RCP-0001",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "confirmed_at": "2026-12-05T12:10:00",
       "history": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "reserved",
           "detail": "占用 ST-NOODLE SL-DINE-E-1205 容量 1"
         },
@@ -800,11 +871,11 @@
       "source": "booking",
       "migrated_from": null,
       "receipt_id": "RCP-0002",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "confirmed_at": "2026-12-05T12:40:00",
       "history": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "reserved",
           "detail": "占用 ST-CANTEEN SL-DINE-W-1205 容量 1"
         },
@@ -830,11 +901,11 @@
       "source": "booking",
       "migrated_from": null,
       "receipt_id": "RCP-0003",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "confirmed_at": "2026-12-06T10:05:00",
       "history": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "reserved",
           "detail": "占用 ST-REPAIR-OLD SL-REP-OLD-1206 容量 1"
         },
@@ -860,11 +931,11 @@
       "source": "supplementary_adoption",
       "migrated_from": null,
       "receipt_id": "RCP-0004",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "confirmed_at": "2026-12-06T08:40:00",
       "history": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "adopted_by_investigation",
           "detail": "调查 INV-0001 采纳为有效回执"
         }
@@ -885,16 +956,16 @@
       "source": "booking",
       "migrated_from": null,
       "receipt_id": null,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "confirmed_at": null,
       "history": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "reserved",
           "detail": "占用 ST-REPAIR-SHUT SL-REP-SHUT-1207 容量 1"
         },
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "migrated_out",
           "detail": "迁入 ST-REPAIR-WANG/SL-REP-WANG-1207，容量已释放"
         }
@@ -916,11 +987,11 @@
       "source": "migration",
       "migrated_from": "RES-0005",
       "receipt_id": "RCP-0005",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "confirmed_at": "2026-12-07T09:40:00",
       "history": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "migrated",
           "detail": "由 ST-REPAIR-SHUT/SL-REP-SHUT-1207 迁入，用户同意"
         },
@@ -946,11 +1017,11 @@
       "source": "booking",
       "migrated_from": null,
       "receipt_id": "RCP-0006",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "confirmed_at": "2026-12-07T09:40:00",
       "history": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "event": "reserved",
           "detail": "占用 ST-REPAIR-WANG SL-REP-WANG-1207 容量 1"
         },
@@ -958,6 +1029,61 @@
           "at": "2026-12-07T09:40:00",
           "event": "confirmed",
           "detail": "服务签收 RCP-0006"
+        }
+      ]
+    },
+    {
+      "id": "RES-0008",
+      "voucher_id": "V-ADV-DEMO",
+      "holding_id": "HOLD-0014",
+      "share_id": "SH-ADV-REP",
+      "account_id": "ACCT-WANG",
+      "store_id": "ST-REPAIR-WANG",
+      "slot_id": "SL-REP-WANG-1207",
+      "qty": 1,
+      "rate_snapshot": 55.0,
+      "amount": 55.0,
+      "status": "confirmed",
+      "source": "booking",
+      "migrated_from": null,
+      "receipt_id": "RCP-0007",
+      "created_at": "2026-12-05T16:00:45",
+      "confirmed_at": "2026-12-07T09:40:00",
+      "history": [
+        {
+          "at": "2026-12-05T16:00:45",
+          "event": "reserved",
+          "detail": "占用 ST-REPAIR-WANG SL-REP-WANG-1207 容量 1"
+        },
+        {
+          "at": "2026-12-07T09:40:00",
+          "event": "confirmed",
+          "detail": "服务签收 RCP-0007"
+        }
+      ]
+    },
+    {
+      "id": "RES-0009",
+      "voucher_id": "V-ADV-DEMO",
+      "holding_id": "HOLD-0014",
+      "share_id": "SH-ADV-REP",
+      "account_id": "ACCT-WANG",
+      "store_id": "ST-REPAIR-OLD",
+      "slot_id": "SL-REP-OLD-1206",
+      "qty": 1,
+      "rate_snapshot": 70.0,
+      "amount": 70.0,
+      "status": "confirmed",
+      "source": "supplementary_adoption",
+      "migrated_from": null,
+      "receipt_id": "RCP-0008",
+      "created_at": "2026-12-05T16:00:46",
+      "confirmed_at": "2026-12-06T09:30:00",
+      "history": [
+        {
+          "at": "2026-12-05T16:00:46",
+          "event": "adopted_by_investigation",
+          "detail": "调查 INV-0002 采纳为有效回执"
         }
       ]
     }
@@ -981,7 +1107,7 @@
       "investigation_id": null,
       "superseded_by": null,
       "delta_vs_adopted": null,
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "RCP-0002",
@@ -1001,7 +1127,7 @@
       "investigation_id": null,
       "superseded_by": null,
       "delta_vs_adopted": null,
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "RCP-0003",
@@ -1021,7 +1147,7 @@
       "investigation_id": "INV-0001",
       "superseded_by": "RCP-0004",
       "delta_vs_adopted": 15.0,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "delta_note": "保留行 RCP-0003 金额 70.0；采纳行 RCP-0004 金额 85.0；差额 +15.00 元"
     },
     {
@@ -1042,7 +1168,7 @@
       "investigation_id": "INV-0001",
       "superseded_by": null,
       "delta_vs_adopted": null,
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "RCP-0005",
@@ -1062,7 +1188,7 @@
       "investigation_id": null,
       "superseded_by": null,
       "delta_vs_adopted": null,
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
     },
     {
       "id": "RCP-0006",
@@ -1082,7 +1208,48 @@
       "investigation_id": null,
       "superseded_by": null,
       "delta_vs_adopted": null,
-      "created_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45"
+    },
+    {
+      "id": "RCP-0007",
+      "voucher_id": "V-ADV-DEMO",
+      "holding_id": "HOLD-0014",
+      "share_id": "SH-ADV-REP",
+      "account_id": "ACCT-WANG",
+      "store_id": "ST-REPAIR-WANG",
+      "slot_id": "SL-REP-WANG-1207",
+      "qty": 1,
+      "rate": 55.0,
+      "amount": 55.0,
+      "signed_at": "2026-12-07T09:40:00",
+      "source": "booking",
+      "reservation_id": "RES-0008",
+      "status": "overturned",
+      "investigation_id": "INV-0002",
+      "superseded_by": "RCP-0008",
+      "delta_vs_adopted": 15.0,
+      "created_at": "2026-12-05T16:00:45",
+      "delta_note": "保留行 RCP-0007 金额 55.0；采纳行 RCP-0008 金额 70.0；差额 +15.00 元"
+    },
+    {
+      "id": "RCP-0008",
+      "voucher_id": "V-ADV-DEMO",
+      "holding_id": "HOLD-0014",
+      "share_id": "SH-ADV-REP",
+      "account_id": "ACCT-WANG",
+      "store_id": "ST-REPAIR-OLD",
+      "slot_id": "SL-REP-OLD-1206",
+      "qty": 1,
+      "rate": 70.0,
+      "amount": 70.0,
+      "signed_at": "2026-12-06T09:30:00",
+      "source": "supplementary",
+      "reservation_id": "RES-0009",
+      "status": "adopted",
+      "investigation_id": "INV-0002",
+      "superseded_by": null,
+      "delta_vs_adopted": null,
+      "created_at": "2026-12-05T16:00:46"
     }
   ],
   "charges": [
@@ -1099,7 +1266,7 @@
       "qty": 1,
       "amount": 20.0,
       "status": "effective",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "reversed_by": null,
       "reversed_at": null,
       "payment_id": "PAY-0001"
@@ -1117,7 +1284,7 @@
       "qty": 1,
       "amount": 25.0,
       "status": "effective",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "reversed_by": null,
       "reversed_at": null,
       "payment_id": "PAY-0002"
@@ -1135,9 +1302,9 @@
       "qty": 1,
       "amount": 70.0,
       "status": "reversed",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "reversed_by": "INV-0001",
-      "reversed_at": "2026-12-05T07:31:09",
+      "reversed_at": "2026-12-05T16:00:45",
       "payment_id": "PAY-0003"
     },
     {
@@ -1153,7 +1320,7 @@
       "qty": 1,
       "amount": 85.0,
       "status": "effective",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "reversed_by": null,
       "reversed_at": null,
       "payment_id": "PAY-0004"
@@ -1171,7 +1338,7 @@
       "qty": 1,
       "amount": 55.0,
       "status": "effective",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "reversed_by": null,
       "reversed_at": null,
       "payment_id": "PAY-0005"
@@ -1189,10 +1356,46 @@
       "qty": 1,
       "amount": 55.0,
       "status": "effective",
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "reversed_by": null,
       "reversed_at": null,
       "payment_id": "PAY-0006"
+    },
+    {
+      "id": "CHG-0007",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "holding_id": "HOLD-0014",
+      "receipt_id": "RCP-0007",
+      "reservation_id": "RES-0008",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "store_id": "ST-REPAIR-WANG",
+      "qty": 1,
+      "amount": 55.0,
+      "status": "reversed",
+      "created_at": "2026-12-05T16:00:45",
+      "reversed_by": "INV-0002",
+      "reversed_at": "2026-12-05T16:00:46",
+      "payment_id": "PAY-0007"
+    },
+    {
+      "id": "CHG-0008",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "holding_id": "HOLD-0014",
+      "receipt_id": "RCP-0008",
+      "reservation_id": "RES-0009",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "store_id": "ST-REPAIR-OLD",
+      "qty": 1,
+      "amount": 70.0,
+      "status": "effective",
+      "created_at": "2026-12-05T16:00:46",
+      "reversed_by": null,
+      "reversed_at": null,
+      "payment_id": "PAY-0008"
     }
   ],
   "payments": [
@@ -1208,11 +1411,11 @@
       "payee_store_id": "ST-NOODLE",
       "amount": 20.0,
       "status": "paid",
-      "created_at": "2026-12-05T07:31:09",
-      "paid_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
+      "paid_at": "2026-12-05T16:00:45",
       "attempts": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "paid",
           "amount": 20.0
         }
@@ -1231,11 +1434,11 @@
       "payee_store_id": "ST-CANTEEN",
       "amount": 25.0,
       "status": "paid",
-      "created_at": "2026-12-05T07:31:09",
-      "paid_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
+      "paid_at": "2026-12-05T16:00:45",
       "attempts": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "paid",
           "amount": 25.0
         }
@@ -1254,11 +1457,11 @@
       "payee_store_id": "ST-REPAIR-OLD",
       "amount": 70.0,
       "status": "paid",
-      "created_at": "2026-12-05T07:31:09",
-      "paid_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
+      "paid_at": "2026-12-05T16:00:45",
       "attempts": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "paid",
           "amount": 70.0
         }
@@ -1279,11 +1482,11 @@
       "payee_store_id": "ST-REPAIR-NEW",
       "amount": 85.0,
       "status": "paid",
-      "created_at": "2026-12-05T07:31:09",
-      "paid_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
+      "paid_at": "2026-12-05T16:00:45",
       "attempts": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "suspended",
           "available": 20.0,
           "amount": 85.0,
@@ -1291,7 +1494,7 @@
           "reason": "份额保留资金被旧行占用：来源 SRC-0002 桶余额 20.0 < 应付 85.0"
         },
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "suspended",
           "available": 20.0,
           "amount": 85.0,
@@ -1299,7 +1502,7 @@
           "reason": "份额保留资金被旧行占用：来源 SRC-0002 桶余额 20.0 < 应付 85.0"
         },
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "suspended",
           "available": 20.0,
           "amount": 85.0,
@@ -1307,7 +1510,7 @@
           "reason": "份额保留资金被旧行占用：来源 SRC-0002 桶余额 20.0 < 应付 85.0"
         },
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "paid",
           "amount": 85.0
         }
@@ -1326,11 +1529,11 @@
       "payee_store_id": "ST-REPAIR-WANG",
       "amount": 55.0,
       "status": "paid",
-      "created_at": "2026-12-05T07:31:09",
-      "paid_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
+      "paid_at": "2026-12-05T16:00:45",
       "attempts": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "paid",
           "amount": 55.0
         }
@@ -1349,16 +1552,86 @@
       "payee_store_id": "ST-REPAIR-WANG",
       "amount": 55.0,
       "status": "paid",
-      "created_at": "2026-12-05T07:31:09",
-      "paid_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
+      "paid_at": "2026-12-05T16:00:45",
       "attempts": [
         {
-          "at": "2026-12-05T07:31:09",
+          "at": "2026-12-05T16:00:45",
           "result": "paid",
           "amount": 55.0
         }
       ],
       "blocked_reason": null
+    },
+    {
+      "id": "PAY-0007",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "charge_id": "CHG-0007",
+      "receipt_id": "RCP-0007",
+      "reservation_id": "RES-0008",
+      "payee_store_id": "ST-REPAIR-WANG",
+      "amount": 55.0,
+      "status": "paid",
+      "created_at": "2026-12-05T16:00:45",
+      "paid_at": "2026-12-05T16:00:46",
+      "attempts": [
+        {
+          "at": "2026-12-05T16:00:46",
+          "result": "paid",
+          "amount": 55.0,
+          "advance_recouped_cents": 3500,
+          "store_tail_cents": 2000
+        }
+      ],
+      "blocked_reason": null,
+      "advance_payment": true,
+      "advance_ids": [
+        "ADV-0001",
+        "ADV-0002"
+      ],
+      "settled_cents": 5500,
+      "settlement_receipt_ids": [
+        "PRC-0001"
+      ],
+      "settlement_state": "recovery_pending",
+      "recovery_id": "RCV-0004"
+    },
+    {
+      "id": "PAY-0008",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "charge_id": "CHG-0008",
+      "receipt_id": "RCP-0008",
+      "reservation_id": "RES-0009",
+      "payee_store_id": "ST-REPAIR-OLD",
+      "amount": 70.0,
+      "status": "suspended",
+      "created_at": "2026-12-05T16:00:46",
+      "paid_at": null,
+      "attempts": [
+        {
+          "at": "2026-12-05T16:00:46",
+          "result": "suspended",
+          "available": 45.0,
+          "amount": 70.0,
+          "shortfall": 25.0,
+          "reason": "份额保留资金被旧行占用：来源 SRC-0010 桶余额 45.0 < 应付 70.0"
+        },
+        {
+          "at": "2026-12-05T16:00:46",
+          "result": "still_suspended",
+          "available": 55.0,
+          "amount": 70.0,
+          "shortfall": 15.0,
+          "reason": "份额保留资金被旧行占用：来源 SRC-0010 桶余额 55.0 < 应付 70.0"
+        }
+      ],
+      "blocked_reason": "份额保留资金被旧行占用：来源 SRC-0010 桶余额 55.0 < 应付 70.0"
     }
   ],
   "recoveries": [
@@ -1371,13 +1644,80 @@
       "payment_id": "PAY-0003",
       "receipt_id": "RCP-0003",
       "store_id": "ST-REPAIR-OLD",
+      "recipient": "store",
       "amount": 70.0,
+      "amount_cents": 7000,
       "recovered_amount": 70.0,
+      "recovered_cents": 7000,
       "status": "recovered",
       "reason": "duplicate_overturn",
-      "created_at": "2026-12-05T07:31:09",
-      "last_recovered_at": "2026-12-05T07:31:09",
-      "recovered_at": "2026-12-05T07:31:09"
+      "created_at": "2026-12-05T16:00:45",
+      "last_recovered_at": "2026-12-05T16:00:45",
+      "recovered_at": "2026-12-05T16:00:45"
+    },
+    {
+      "id": "RCV-0002",
+      "voucher_id": "V-ADV-DEMO",
+      "investigation_id": "INV-0002",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "payment_id": "PAY-0007",
+      "receipt_id": "RCP-0007",
+      "store_id": "ST-REPAIR-WANG",
+      "recipient": "lender",
+      "lender_id": "LEND-A",
+      "advance_id": "ADV-0001",
+      "advance_line_id": "ADV-0001-01",
+      "amount": 20.0,
+      "amount_cents": 2000,
+      "recovered_amount": 10.0,
+      "recovered_cents": 1000,
+      "status": "pending",
+      "reason": "advance_overturn",
+      "created_at": "2026-12-05T16:00:46",
+      "last_recovered_at": "2026-12-05T16:00:46"
+    },
+    {
+      "id": "RCV-0003",
+      "voucher_id": "V-ADV-DEMO",
+      "investigation_id": "INV-0002",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "payment_id": "PAY-0007",
+      "receipt_id": "RCP-0007",
+      "store_id": "ST-REPAIR-WANG",
+      "recipient": "lender",
+      "lender_id": "LEND-B",
+      "advance_id": "ADV-0002",
+      "advance_line_id": "ADV-0002-01",
+      "amount": 15.0,
+      "amount_cents": 1500,
+      "recovered_amount": 0.0,
+      "recovered_cents": 0,
+      "status": "pending",
+      "reason": "advance_overturn",
+      "created_at": "2026-12-05T16:00:46"
+    },
+    {
+      "id": "RCV-0004",
+      "voucher_id": "V-ADV-DEMO",
+      "investigation_id": "INV-0002",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "payment_id": "PAY-0007",
+      "receipt_id": "RCP-0007",
+      "store_id": "ST-REPAIR-WANG",
+      "recipient": "store",
+      "lender_id": null,
+      "advance_id": null,
+      "advance_line_id": null,
+      "amount": 20.0,
+      "amount_cents": 2000,
+      "recovered_amount": 0.0,
+      "recovered_cents": 0,
+      "status": "pending",
+      "reason": "duplicate_overturn",
+      "created_at": "2026-12-05T16:00:46"
     }
   ],
   "splits": [
@@ -1388,7 +1728,7 @@
       "from_account_id": "ACCT-WANG",
       "to_account_id": "ACCT-LI",
       "units": 1,
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "note": "市集联名券拆给家人"
     }
   ],
@@ -1405,14 +1745,14 @@
       "consent": true,
       "consent_by": "ACCT-ZHAO",
       "consent_at": "2026-12-07T08:15:00",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "reason": "陈师傅停业，用户同意改迁王记"
     }
   ],
   "investigations": [
     {
       "id": "INV-0001",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "voucher_id": "V-2026-1205-01",
       "share_id": "SH-REP",
       "receipt_ids": [
@@ -1447,6 +1787,44 @@
         }
       ],
       "operator": "市镇联合复核员"
+    },
+    {
+      "id": "INV-0002",
+      "at": "2026-12-05T16:00:46",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "receipt_ids": [
+        "RCP-0007",
+        "RCP-0008"
+      ],
+      "adopted_id": "RCP-0008",
+      "overturned_ids": [
+        "RCP-0007"
+      ],
+      "finding": "duplicate",
+      "decision": "adopt_earliest_compliant",
+      "rationale": "两张回执指向同一份额的重复服务；按最先被服务者签收且符合当时券合同的回执采纳，被推翻行保留并标注差额。",
+      "evaluations": [
+        {
+          "receipt_id": "RCP-0007",
+          "signed_at": "2026-12-07T09:40:00",
+          "store_id": "ST-REPAIR-WANG",
+          "amount": 55.0,
+          "ok": true,
+          "failures": [],
+          "rate": 55.0
+        },
+        {
+          "receipt_id": "RCP-0008",
+          "signed_at": "2026-12-06T09:30:00",
+          "store_id": "ST-REPAIR-OLD",
+          "amount": 70.0,
+          "ok": true,
+          "failures": [],
+          "rate": 70.0
+        }
+      ],
+      "operator": "垫款复核员"
     }
   ],
   "mandates": [
@@ -1471,9 +1849,9 @@
         ]
       ],
       "seq": 1,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "withdrawn_at": null,
-      "matched_at": "2026-12-05T07:31:09",
+      "matched_at": "2026-12-05T16:00:45",
       "match_id": "MAT-SESSION-1",
       "cancel_reason": null
     },
@@ -1498,9 +1876,9 @@
         ]
       ],
       "seq": 2,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "withdrawn_at": null,
-      "matched_at": "2026-12-05T07:31:09",
+      "matched_at": "2026-12-05T16:00:45",
       "match_id": "MAT-SESSION-1",
       "cancel_reason": null
     },
@@ -1525,9 +1903,9 @@
         ]
       ],
       "seq": 3,
-      "created_at": "2026-12-05T07:31:09",
+      "created_at": "2026-12-05T16:00:45",
       "withdrawn_at": null,
-      "matched_at": "2026-12-05T07:31:09",
+      "matched_at": "2026-12-05T16:00:45",
       "match_id": "MAT-SESSION-1",
       "cancel_reason": null
     }
@@ -1535,7 +1913,7 @@
   "matches": [
     {
       "id": "MAT-SESSION-1",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "operator": "市集运营撮合员",
       "request_ids": [
         "MD-L",
@@ -1604,7 +1982,7 @@
   "ledger": [
     {
       "id": "LED-0001",
-      "at": "2026-12-05T07:31:08",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-FOOD",
       "kind": "GUARANTEE",
       "amount": 120.0,
@@ -1614,7 +1992,7 @@
     },
     {
       "id": "LED-0002",
-      "at": "2026-12-05T07:31:08",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR",
       "kind": "GUARANTEE",
       "amount": 300.0,
@@ -1624,7 +2002,7 @@
     },
     {
       "id": "LED-0003",
-      "at": "2026-12-05T07:31:08",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-FOOD",
       "kind": "RESERVE",
       "amount": 50.0,
@@ -1637,7 +2015,7 @@
     },
     {
       "id": "LED-0004",
-      "at": "2026-12-05T07:31:08",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR",
       "kind": "RESERVE",
       "amount": 90.0,
@@ -1650,7 +2028,7 @@
     },
     {
       "id": "LED-0005",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-FOOD",
       "kind": "PAY",
       "amount": -20.0,
@@ -1660,7 +2038,7 @@
     },
     {
       "id": "LED-0006",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-FOOD",
       "kind": "PAY",
       "amount": -25.0,
@@ -1670,7 +2048,7 @@
     },
     {
       "id": "LED-0007",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR",
       "kind": "PAY",
       "amount": -70.0,
@@ -1680,7 +2058,7 @@
     },
     {
       "id": "LED-0008",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR-R2",
       "kind": "GUARANTEE",
       "amount": 500.0,
@@ -1690,7 +2068,7 @@
     },
     {
       "id": "LED-0009",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR",
       "kind": "RESERVE",
       "amount": 60.0,
@@ -1703,7 +2081,7 @@
     },
     {
       "id": "LED-0010",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR",
       "kind": "PAY",
       "amount": -55.0,
@@ -1713,7 +2091,7 @@
     },
     {
       "id": "LED-0011",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR",
       "kind": "RECOVERY_IN",
       "amount": 70.0,
@@ -1723,7 +2101,7 @@
     },
     {
       "id": "LED-0012",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-REPAIR",
       "kind": "PAY",
       "amount": -85.0,
@@ -1733,7 +2111,7 @@
     },
     {
       "id": "LED-0013",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-FOOD",
       "kind": "GUARANTEE",
       "amount": 300.0,
@@ -1743,7 +2121,7 @@
     },
     {
       "id": "LED-0014",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-REP",
       "kind": "GUARANTEE",
       "amount": 600.0,
@@ -1753,7 +2131,7 @@
     },
     {
       "id": "LED-0015",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-FOOD",
       "kind": "RESERVE",
       "amount": 25.0,
@@ -1766,7 +2144,7 @@
     },
     {
       "id": "LED-0016",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-REP",
       "kind": "RESERVE",
       "amount": 60.0,
@@ -1779,7 +2157,7 @@
     },
     {
       "id": "LED-0017",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-FOOD",
       "kind": "RESERVE",
       "amount": 25.0,
@@ -1792,7 +2170,7 @@
     },
     {
       "id": "LED-0018",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-REP",
       "kind": "RESERVE",
       "amount": 60.0,
@@ -1805,7 +2183,7 @@
     },
     {
       "id": "LED-0019",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-FOOD",
       "kind": "RESERVE",
       "amount": 25.0,
@@ -1818,7 +2196,7 @@
     },
     {
       "id": "LED-0020",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-REP",
       "kind": "RESERVE",
       "amount": 60.0,
@@ -1831,7 +2209,7 @@
     },
     {
       "id": "LED-0021",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
       "contract_id": "C-SWAP-REP",
       "kind": "PAY",
       "amount": -55.0,
@@ -1841,7 +2219,159 @@
     },
     {
       "id": "LED-0022",
-      "at": "2026-12-05T07:31:09",
+      "at": "2026-12-05T16:00:45",
+      "contract_id": "C-ADV-REP",
+      "kind": "GUARANTEE",
+      "amount": 500.0,
+      "ref_type": "contract",
+      "ref_id": "C-ADV-REP",
+      "note": "商户出资合同担保资金入账"
+    },
+    {
+      "id": "LED-0023",
+      "at": "2026-12-05T16:00:45",
+      "contract_id": "C-ADV-REP",
+      "kind": "RESERVE",
+      "amount": 100.0,
+      "ref_type": "source",
+      "ref_id": "SRC-0010",
+      "note": "发券全额保留 V-ADV-DEMO/SH-ADV-REP 最高可用补助 100.0",
+      "dimension": "reservation",
+      "share_id": "SH-ADV-REP",
+      "voucher_id": "V-ADV-DEMO"
+    },
+    {
+      "id": "ADL-0001",
+      "at": "2026-12-05T16:00:45",
+      "lender_id": "LEND-A",
+      "kind": "FUNDING_IN",
+      "amount_cents": 10000,
+      "ref_type": "advance",
+      "ref_id": "LF-0001",
+      "note": "垫款方自有资金到账"
+    },
+    {
+      "id": "ADL-0002",
+      "at": "2026-12-05T16:00:46",
+      "lender_id": "LEND-B",
+      "kind": "FUNDING_IN",
+      "amount_cents": 10000,
+      "ref_type": "advance",
+      "ref_id": "LF-0002",
+      "note": "垫款方自有资金到账"
+    },
+    {
+      "id": "ADL-0003",
+      "at": "2026-12-05T16:00:46",
+      "lender_id": "LEND-A",
+      "kind": "ADVANCE_OUT",
+      "amount_cents": -2000,
+      "ref_type": "advance",
+      "ref_id": "ADV-0001",
+      "note": "垫款方 LEND-A 先付门店 ST-REPAIR-WANG 20.0 元"
+    },
+    {
+      "id": "ADL-0004",
+      "at": "2026-12-05T16:00:46",
+      "lender_id": "LEND-B",
+      "kind": "ADVANCE_OUT",
+      "amount_cents": -1500,
+      "ref_type": "advance",
+      "ref_id": "ADV-0002",
+      "note": "垫款方 LEND-B 先付门店 ST-REPAIR-WANG 15.0 元"
+    },
+    {
+      "id": "ADL-0005",
+      "at": "2026-12-05T16:00:46",
+      "lender_id": "LEND-A",
+      "kind": "RECOUP_IN",
+      "amount_cents": 2000,
+      "ref_type": "advance",
+      "ref_id": "PAY-0007",
+      "note": "补贴实际结算，从垫款本金收回 20.0 元"
+    },
+    {
+      "id": "LED-0024",
+      "at": "2026-12-05T16:00:46",
+      "contract_id": "C-ADV-REP",
+      "kind": "PAY",
+      "amount": -20.0,
+      "ref_type": "payment",
+      "ref_id": "PAY-0007",
+      "note": "补贴结算：向垫款方 LEND-A 付还垫款本金",
+      "dimension": "advance_recoup",
+      "lender_id": "LEND-A",
+      "advance_id": "ADV-0001",
+      "advance_line_id": "ADV-0001-01"
+    },
+    {
+      "id": "ADL-0006",
+      "at": "2026-12-05T16:00:46",
+      "lender_id": "LEND-B",
+      "kind": "RECOUP_IN",
+      "amount_cents": 1500,
+      "ref_type": "advance",
+      "ref_id": "PAY-0007",
+      "note": "补贴实际结算，从垫款本金收回 15.0 元"
+    },
+    {
+      "id": "LED-0025",
+      "at": "2026-12-05T16:00:46",
+      "contract_id": "C-ADV-REP",
+      "kind": "PAY",
+      "amount": -15.0,
+      "ref_type": "payment",
+      "ref_id": "PAY-0007",
+      "note": "补贴结算：向垫款方 LEND-B 付还垫款本金",
+      "dimension": "advance_recoup",
+      "lender_id": "LEND-B",
+      "advance_id": "ADV-0002",
+      "advance_line_id": "ADV-0002-01"
+    },
+    {
+      "id": "LED-0026",
+      "at": "2026-12-05T16:00:46",
+      "contract_id": "C-ADV-REP",
+      "kind": "PAY",
+      "amount": -20.0,
+      "ref_type": "payment",
+      "ref_id": "PAY-0007",
+      "note": "补贴结算：余额付给履约门店 ST-REPAIR-WANG",
+      "dimension": "store_tail"
+    },
+    {
+      "id": "ADL-0007",
+      "at": "2026-12-05T16:00:46",
+      "lender_id": "LEND-A",
+      "kind": "RECOVERY_RETURN_OUT",
+      "amount_cents": -1000,
+      "ref_type": "advance",
+      "ref_id": "RCV-0002",
+      "note": "核销被推翻，向原担保来源返还补贴本金 10.0 元"
+    },
+    {
+      "id": "LED-0027",
+      "at": "2026-12-05T16:00:46",
+      "contract_id": "C-ADV-REP",
+      "kind": "RECOVERY_IN",
+      "amount": 10.0,
+      "ref_type": "recovery",
+      "ref_id": "RCV-0002",
+      "note": "垫款方 LEND-A 返还补贴本金，资金回到同源担保"
+    },
+    {
+      "id": "ADL-0008",
+      "at": "2026-12-05T16:00:46",
+      "lender_id": "LEND-A",
+      "kind": "STORE_REPAY_IN",
+      "amount_cents": 1000,
+      "ref_type": "advance",
+      "ref_id": "SRP-0001",
+      "note": "门店 ST-REPAIR-WANG 偿还欠垫款方本金 10.0 元"
+    },
+    {
+      "id": "LED-0028",
+      "at": "2026-12-05T16:00:46",
       "contract_id": "C-FOOD",
       "kind": "RESERVE_RELEASE",
       "amount": 5.0,
@@ -1851,8 +2381,8 @@
       "dimension": "reservation_release"
     },
     {
-      "id": "LED-0023",
-      "at": "2026-12-05T07:31:09",
+      "id": "LED-0029",
+      "at": "2026-12-05T16:00:46",
       "contract_id": "C-REPAIR",
       "kind": "RESERVE_RELEASE",
       "amount": 5.0,
@@ -1862,8 +2392,8 @@
       "dimension": "reservation_release"
     },
     {
-      "id": "LED-0024",
-      "at": "2026-12-05T07:31:09",
+      "id": "LED-0030",
+      "at": "2026-12-05T16:00:46",
       "contract_id": "C-REPAIR",
       "kind": "RESERVE_RELEASE",
       "amount": 5.0,
@@ -1871,6 +2401,229 @@
       "ref_id": "SRC-0003",
       "note": "券及事后复核期最终关闭，释放该份额保留额度的剩余部分",
       "dimension": "reservation_release"
+    }
+  ],
+  "lenders": [
+    {
+      "id": "LEND-A",
+      "name": "LEND-A 垫款方",
+      "role": "advance_lender",
+      "created_at": "2026-12-05T16:00:45",
+      "funding_total_cents": 10000
+    },
+    {
+      "id": "LEND-B",
+      "name": "LEND-B 垫款方",
+      "role": "advance_lender",
+      "created_at": "2026-12-05T16:00:45",
+      "funding_total_cents": 10000
+    }
+  ],
+  "lender_fundings": [
+    {
+      "id": "LF-0001",
+      "lender_id": "LEND-A",
+      "amount_cents": 10000,
+      "biz_id": "FUND-LEND-A",
+      "canonical": "{\"amount_cents\":10000,\"lender_id\":\"LEND-A\"}",
+      "note": "垫款方自有资金到账",
+      "created_at": "2026-12-05T16:00:45"
+    },
+    {
+      "id": "LF-0002",
+      "lender_id": "LEND-B",
+      "amount_cents": 10000,
+      "biz_id": "FUND-LEND-B",
+      "canonical": "{\"amount_cents\":10000,\"lender_id\":\"LEND-B\"}",
+      "note": "垫款方自有资金到账",
+      "created_at": "2026-12-05T16:00:46"
+    }
+  ],
+  "advances": [
+    {
+      "id": "ADV-0001",
+      "store_id": "ST-REPAIR-WANG",
+      "lender_id": "LEND-A",
+      "biz_id": "ADV-DEMO-A",
+      "canonical": "{\"items\":[{\"amount_cents\":2000,\"payment_id\":\"PAY-0007\"}],\"lender_id\":\"LEND-A\",\"store_id\":\"ST-REPAIR-WANG\"}",
+      "status": "settled",
+      "total_cents": 2000,
+      "source_id": "SRC-0010",
+      "created_at": "2026-12-05T16:00:46",
+      "items": [
+        {
+          "id": "ADV-0001-01",
+          "payment_id": "PAY-0007",
+          "amount_cents": 2000,
+          "status": "settled",
+          "recouped_cents": 2000,
+          "returned_cents": 1000,
+          "recovered_cents": 0,
+          "store_repaid_cents": 1000,
+          "source_id": "SRC-0010",
+          "contract_id": "C-ADV-REP",
+          "charge_id": "CHG-0007",
+          "receipt_id": "RCP-0007",
+          "voucher_id": "V-ADV-DEMO",
+          "share_id": "SH-ADV-REP",
+          "due_id": "DUET-0001",
+          "recoup_receipt_ids": [],
+          "created_at": "2026-12-05T16:00:46"
+        }
+      ]
+    },
+    {
+      "id": "ADV-0002",
+      "store_id": "ST-REPAIR-WANG",
+      "lender_id": "LEND-B",
+      "biz_id": "ADV-DEMO-B",
+      "canonical": "{\"items\":[{\"amount_cents\":1500,\"payment_id\":\"PAY-0007\"}],\"lender_id\":\"LEND-B\",\"store_id\":\"ST-REPAIR-WANG\"}",
+      "status": "settled",
+      "total_cents": 1500,
+      "source_id": "SRC-0010",
+      "created_at": "2026-12-05T16:00:46",
+      "items": [
+        {
+          "id": "ADV-0002-01",
+          "payment_id": "PAY-0007",
+          "amount_cents": 1500,
+          "status": "settled",
+          "recouped_cents": 1500,
+          "returned_cents": 0,
+          "recovered_cents": 0,
+          "store_repaid_cents": 0,
+          "source_id": "SRC-0010",
+          "contract_id": "C-ADV-REP",
+          "charge_id": "CHG-0007",
+          "receipt_id": "RCP-0007",
+          "voucher_id": "V-ADV-DEMO",
+          "share_id": "SH-ADV-REP",
+          "due_id": null,
+          "recoup_receipt_ids": [],
+          "created_at": "2026-12-05T16:00:46"
+        }
+      ]
+    }
+  ],
+  "advance_receipts": [
+    {
+      "id": "STR-0001",
+      "advance_id": "ADV-0001",
+      "advance_line_id": "ADV-0001-01",
+      "payment_id": "PAY-0007",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "store_id": "ST-REPAIR-WANG",
+      "lender_id": "LEND-A",
+      "amount_cents": 2000,
+      "kind": "advance_paid",
+      "at": "2026-12-05T16:00:46",
+      "note": "受理垫款即从垫款方扣款并记为门店实收"
+    },
+    {
+      "id": "STR-0002",
+      "advance_id": "ADV-0002",
+      "advance_line_id": "ADV-0002-01",
+      "payment_id": "PAY-0007",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "store_id": "ST-REPAIR-WANG",
+      "lender_id": "LEND-B",
+      "amount_cents": 1500,
+      "kind": "advance_paid",
+      "at": "2026-12-05T16:00:46",
+      "note": "受理垫款即从垫款方扣款并记为门店实收"
+    }
+  ],
+  "store_dues": [
+    {
+      "id": "DUET-0001",
+      "store_id": "ST-REPAIR-WANG",
+      "lender_id": "LEND-A",
+      "advance_id": "ADV-0001",
+      "advance_line_id": "ADV-0001-01",
+      "payment_id": "PAY-0007",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "amount_cents": 1000,
+      "repaid_cents": 1000,
+      "waived_cents": 0,
+      "status": "repaid",
+      "reason": "lender_recovered",
+      "recovery_id": "RCV-0002",
+      "created_at": "2026-12-05T16:00:46"
+    }
+  ],
+  "store_repayments": [
+    {
+      "id": "SRP-0001",
+      "store_id": "ST-REPAIR-WANG",
+      "lender_id": "LEND-A",
+      "amount_cents": 1000,
+      "biz_id": "REPAY-ADV-A",
+      "canonical": "{\"advance_id\":null,\"amount_cents\":1000,\"lender_id\":\"LEND-A\",\"store_id\":\"ST-REPAIR-WANG\"}",
+      "allocations": [
+        {
+          "due_id": "DUET-0001",
+          "advance_id": "ADV-0001",
+          "advance_line_id": "ADV-0001-01",
+          "payment_id": "PAY-0007",
+          "amount_cents": 1000
+        }
+      ],
+      "note": "门店分次偿还垫款本金",
+      "created_at": "2026-12-05T16:00:46"
+    }
+  ],
+  "payment_receipts": [
+    {
+      "id": "PRC-0001",
+      "payment_id": "PAY-0007",
+      "voucher_id": "V-ADV-DEMO",
+      "share_id": "SH-ADV-REP",
+      "source_id": "SRC-0010",
+      "contract_id": "C-ADV-REP",
+      "charge_id": "CHG-0007",
+      "receipt_id": "RCP-0007",
+      "payee_store_id": "ST-REPAIR-WANG",
+      "total_cents": 5500,
+      "recouped_cents": 3500,
+      "store_cents": 2000,
+      "entries": [
+        {
+          "type": "recoup",
+          "payee_lender_id": "LEND-A",
+          "amount_cents": 2000,
+          "advance_id": "ADV-0001",
+          "advance_line_id": "ADV-0001-01",
+          "source_id": "SRC-0010"
+        },
+        {
+          "type": "recoup",
+          "payee_lender_id": "LEND-B",
+          "amount_cents": 1500,
+          "advance_id": "ADV-0002",
+          "advance_line_id": "ADV-0002-01",
+          "source_id": "SRC-0010"
+        },
+        {
+          "type": "store",
+          "payee_store_id": "ST-REPAIR-WANG",
+          "amount_cents": 2000,
+          "advance_id": null,
+          "advance_line_id": null,
+          "source_id": "SRC-0010"
+        }
+      ],
+      "at": "2026-12-05T16:00:46"
+    }
+  ],
+  "payment_receipt_ops": [
+    {
+      "biz_id": "PAY-ADV-1",
+      "payment_id": "PAY-0007",
+      "canonical": "{\"payment_id\":\"PAY-0007\",\"request\":{}}",
+      "created_at": "2026-12-05T16:00:46"
     }
   ]
 }

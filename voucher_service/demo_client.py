@@ -406,16 +406,122 @@ def main() -> int:
     print(f"  赵桂兰用换得的王券修补份额到王记服务，付款 {pay_sw['amount']} 元 "
           f"挂在原担保 {pay_sw['contract_id']}")
 
-    # --------------------------------------------------------------- 15. 最终关闭
-    step(15, "事后复核期（至 2026-12-20）结束后，以 as_of=2026-12-25 最终关闭原有两张券")
+    # --------------------------------------------------------------- 15. 应收补贴垫款
+    step(15, "应收补贴垫款：修补店先拿到垫款进货，两家垫款方分担同一笔补贴，"
+             "补贴结算先还本金、余额付门店；付款后部分追回时按实际收款人分别追索")
+    adv_contract = api.ok("POST", "/contracts", {
+        "id": "C-ADV-REP", "merchant": "青溪修补垫款担保",
+        "guarantee_total": 500.0, "coverage": {"local_repair": 500.0},
+        "note": "用于演示应收补贴垫款（金额以整数分计）"})
+    api.ok("POST", "/vouchers", {
+        "id": "V-ADV-DEMO", "code": "QM-JM-ADV-01", "holder_id": "ACCT-WANG",
+        "locality": "青溪镇", "market_scope": ["M-EAST", "M-WEST"],
+        "event_date": "2026-12-06", "valid_from": "2026-12-06", "valid_to": "2026-12-08",
+        "review_until": "2026-12-20",
+        "shares": [{"id": "SH-ADV-REP", "benefit": "local_repair", "units": 1,
+                    "unit_cap": 100, "rules": {"local_only": True}}],
+        "allocations": {"SH-ADV-REP": "C-ADV-REP"}})
+    res_adv = api.ok("POST", "/reservations", {
+        "voucher_id": "V-ADV-DEMO", "share_id": "SH-ADV-REP", "account_id": "ACCT-WANG",
+        "store_id": "ST-REPAIR-WANG", "slot_id": "SL-REP-WANG-1207"})
+    conf_adv = api.ok("POST", f"/reservations/{res_adv['id']}/confirm",
+                      {"signed_at": "2026-12-07T09:40:00"})
+    pay_adv = conf_adv["payment"]
+    print(f"  王记修补已服务，补贴付款单 {pay_adv['id']} 金额 {render_money(pay_adv['amount'])} "
+          f"状态 {pay_adv['status']}（等待出资方结算）")
+    # Two independent lenders fund their own cash accounts.
+    for lid, cents in [("LEND-A", 10000), ("LEND-B", 10000)]:
+        api.ok("POST", "/lenders", {"id": lid, "name": f"{lid} 垫款方"})
+        api.ok("POST", f"/lenders/{lid}/funding",
+               {"amount_cents": cents, "biz_id": f"FUND-{lid}",
+                "note": "垫款方自有资金到账"})
+    # The same subsidy is shared by two lenders (20 元 + 15 元 of the 55 元 subsidy).
+    a_a = api.ok("POST", "/advances", {
+        "store_id": "ST-REPAIR-WANG", "lender_id": "LEND-A", "biz_id": "ADV-DEMO-A",
+        "items": [{"payment_id": pay_adv["id"], "amount_cents": 2000}]})
+    a_b = api.ok("POST", "/advances", {
+        "store_id": "ST-REPAIR-WANG", "lender_id": "LEND-B", "biz_id": "ADV-DEMO-B",
+        "items": [{"payment_id": pay_adv["id"], "amount_cents": 1500}]})
+    # Same business number replay returns the same advance, no double cash.
+    a_a2 = api.ok("POST", "/advances", {
+        "store_id": "ST-REPAIR-WANG", "lender_id": "LEND-A", "biz_id": "ADV-DEMO-A",
+        "items": [{"payment_id": pay_adv["id"], "amount_cents": 2000}]})
+    check(a_a2["replayed"] is True and a_a2["advance"]["id"] == a_a["advance"]["id"],
+          "同一业务编号重送垫款单返回原结果，不重复扣款")
+    check(a_a["advance"]["total_cents"] == 2000 and a_b["advance"]["total_cents"] == 1500,
+          "同一笔补贴由两家垫款方分担 20 元 + 15 元",
+          json.dumps([a_a["advance"], a_b["advance"]], ensure_ascii=False)[:200])
+    api.expect_error("超出该笔补贴金额再垫款", "POST", "/advances", {
+        "store_id": "ST-REPAIR-WANG", "lender_id": "LEND-A", "biz_id": "ADV-DEMO-BAD",
+        "items": [{"payment_id": pay_adv["id"], "amount_cents": 3000}]},
+        "ADVANCE_SUBSIDY_CAP_EXCEEDED")
+    print(f"  受理垫款即记为门店实收：LEND-A 20 元、LEND-B 15 元；门店已收现金")
+    for rc in (a_a["store_receipts"] + a_b["store_receipts"]):
+        print(f"    实收 {rc['id']} {rc['store_id']} <- {rc['lender_id']} "
+              f"{rc['amount_cents']} 分")
+
+    # The original system now actually pays the subsidy.
+    pay_out = api.ok("POST", f"/payments/{pay_adv['id']}/receive", {"biz_id": "PAY-ADV-1"})
+    rec = pay_out["receipt"]
+    check(rec["recouped_cents"] == 3500 and rec["store_cents"] == 2000,
+          "补贴 55 元实际支付：先分别还 LEND-A 20、LEND-B 15，余额 20 元付履约门店",
+          json.dumps(rec, ensure_ascii=False)[:300])
+    for e in rec["entries"]:
+        who = e.get("payee_lender_id") or e.get("payee_store_id")
+        print(f"    实际收款 {e['type']:<7} 收款人 {who:<12} {e['amount_cents']} 分")
+
+    # A later-arriving earlier receipt overturns the paid one.
+    adv_r0 = api.ok("POST", "/receipts", {
+        "voucher_id": "V-ADV-DEMO", "share_id": "SH-ADV-REP", "account_id": "ACCT-WANG",
+        "store_id": "ST-REPAIR-OLD", "slot_id": "SL-REP-OLD-1206",
+        "signed_at": "2026-12-06T09:30:00", "source": "supplementary"})
+    adv_inv = api.ok("POST", "/investigations", {
+        "receipt_ids": [conf_adv["receipt"]["id"], adv_r0["id"]], "operator": "垫款复核员"})
+    by_recipient = {(r["recipient"], r.get("lender_id")): r["amount_cents"]
+                    for r in adv_inv["new_recoveries"]}
+    check(by_recipient == {("lender", "LEND-A"): 2000, ("lender", "LEND-B"): 1500,
+                           ("store", None): 2000},
+          "付款后推翻：按当时实际收款明细分别追回（两家垫款方 + 门店尾款）",
+          json.dumps({f"{a}/{b}": v for (a, b), v in by_recipient.items()},
+                     ensure_ascii=False))
+    print(f"  调查 {adv_inv['investigation']['id']} 采纳更早签收的 "
+          f"{adv_inv['investigation']['adopted_id']}，原王记付款被推翻")
+    for r in adv_inv["new_recoveries"]:
+        print(f"    追回单 {r['id']} 收款人 {r['recipient']} {r.get('lender_id') or r['store_id']} "
+              f"应追 {render_money(r['amount'])}")
+    check(adv_inv["new_payment"].get("advance_payment") is None,
+          "新采纳回执生成的补贴不承接原垫款")
+
+    # Partial lender recovery: only money actually returned restores the source,
+    # and only then does the store owe that lender.
+    lrecover = [r for r in adv_inv["new_recoveries"] if r.get("lender_id") == "LEND-A"][0]
+    part = api.ok("POST", f"/recoveries/{lrecover['id']}/recover", {"amount": 10.0})
+    check([d["amount_cents"] for d in part["store_dues"]] == [1000],
+          "从 LEND-A 实际追回 10 元，才产生门店欠 LEND-A 10 元的本金",
+          json.dumps(part["store_dues"], ensure_ascii=False))
+    src_adv = next(s for s in api.ok("GET", "/vouchers/V-ADV-DEMO")["sources"]
+                   if s["share_id"] == "SH-ADV-REP")
+    print(f"  LEND-A 部分返还后原担保来源已补回 {src_adv['recovered']} 元，"
+          f"门店欠 LEND-A {render_money(part['store_dues'][0]['amount_cents'] / 100)}")
+    rep = api.ok("POST", "/store-repayments", {
+        "store_id": "ST-REPAIR-WANG", "lender_id": "LEND-A",
+        "amount_cents": 1000, "biz_id": "REPAY-ADV-A", "note": "门店分次偿还垫款本金"})
+    check(rep["lender"]["store_owed_to_lender_cents"] == 0,
+          "门店偿还后 LEND-A 的欠款清零，按原垫款明细入账")
+    print(f"  门店偿还 LEND-A 10 元，LEND-A 可用资金回到 "
+          f"{render_money(rep['lender']['balance_cents'] / 100)} 元，"
+          f"尚欠 {render_money(rep['lender']['store_owed_to_lender_cents'] / 100)} 元")
+
+    # --------------------------------------------------------------- 16. 最终关闭
+    step(16, "事后复核期（至 2026-12-20）结束后，以 as_of=2026-12-25 最终关闭原有两张券")
     c1 = api.ok("POST", "/vouchers/V-2026-1205-01/close", {"as_of": "2026-12-25T10:00:00"})
     c2 = api.ok("POST", "/vouchers/V-2026-1207-02/close", {"as_of": "2026-12-25T10:00:00"})
     check(c1["voucher"]["status"] == "closed" and c2["voucher"]["status"] == "closed",
           "两张券均已最终关闭，剩余保留额度释放回担保合同")
     # 复核期未到的关闭应被拒（用一张未关闭券演示不了；改为校验接口规则已由单测覆盖）
 
-    # --------------------------------------------------------------- 16. 全量账项观察
-    step(16, "最终观察：真实消耗、回执裁决、付款账项、追回与担保合同账")
+    # --------------------------------------------------------------- 17. 全量账项观察
+    step(17, "最终观察：真实消耗、回执裁决、付款账项、追回、垫款与担保合同账")
     report = api.ok("GET", "/report")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
@@ -482,6 +588,26 @@ def main() -> int:
             print(f"    {s['id']:<18} {sl['id']:<22} 容量 {sl['capacity']:>2} 已占 {sl['used']:>2} "
                   f"剩余 {sl['remaining']:>2} 门店状态={s['status']}")
 
+    print("\n  【应收补贴垫款：垫款方资金 / 垫款单 / 实收 / 门店欠款】")
+    lending = report["advance_lending"]
+    for l in lending["lenders"]:
+        print(f"    垫款方 {l['id']:<10} 可用资金 {l['balance_cents']:>6} 分 | "
+              f"累计垫出 {l['advanced_out_cents']:>6} | 已收回本金 {l['recouped_cents']:>6} | "
+              f"返还担保 {l['returned_to_source_cents']:>6} | 门店欠款 {l['store_owed_to_lender_cents']:>6}")
+    for a in lending["advances"]:
+        items = "；".join(f"{i['payment_id']} 垫 {i['amount_cents']} 分({i['status']})"
+                         for i in a["items"])
+        print(f"    垫款单 {a['id']} 门店 {a['store_id']} 垫款方 {a['lender_id']} "
+              f"状态 {a['status']} 合计 {a['total_cents']} 分 | {items}")
+    for r in lending["store_dues"]:
+        print(f"    门店欠款 {r['id']} 门店 {r['store_id']} 欠 {r['lender_id']} "
+              f"{r['amount_cents']} 分 已偿 {r['repaid_cents']} 分 状态 {r['status']} ({r['reason']})")
+    for r in lending["payment_receipts"]:
+        line = "；".join(
+            f"{e['type']}:{e.get('payee_lender_id') or e.get('payee_store_id')}"
+            f"={e['amount_cents']}分" for e in r["entries"])
+        print(f"    补贴支付回执 {r['id']} 付款单 {r['payment_id']} 总额 {r['total_cents']} 分 -> {line}")
+
     print("\n  【账务完整性校验】")
     all_ok = True
     for chk in report["integrity"]:
@@ -501,6 +627,9 @@ def main() -> int:
     print("   3) 重复调查采纳更早签收的李姐 85 元回执，老周 70 元行保留并标 +15 差额；")
     print("   4) 老款追回前李姐 85 元付款挂起（桶余 20、缺口 65），续期新合同不覆盖；")
     print("   5) 70 元实际追回后同源资金回桶，李姐 85 元自动结清；券与复核期结束后关闭释放余额。")
+    print("   6) 应收补贴垫款：同一笔 55 元补贴由 LEND-A 垫 20、LEND-B 垫 15，")
+    print("      补贴实际支付时先分别还两家本金、余额 20 元付门店；付款后部分追回 10 元，")
+    print("      原担保来源补回 10 元，同时门店才欠 LEND-A 10 元，门店偿还后欠款清零。")
     print()
     if failed:
         print("  ❌ 存在失败断言，请检查上方输出。")

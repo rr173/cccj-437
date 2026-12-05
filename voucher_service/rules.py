@@ -218,9 +218,34 @@ def contract_summary(state, contract: dict) -> dict:
     }
 
 
+def subsidy_capacity_cents(source: dict, payments: list[dict],
+                           ledger: list[dict] | None = None) -> int:
+    """Integer cents of subsidy that may still be paid out under one source.
+
+    This is the ordinary share-source bucket (``reserved_max + topup + recovered
+    - paid_out``) converted to cents.  For legacy sources with no explicit
+    ``paid_out`` field the paid payments on the same source are reconstructed
+    from the payments collection.
+    """
+    ledger = ledger or []
+    if "paid_out" in source:
+        paid_cents = int(round(float(source.get("paid_out", 0)) * 100))
+    else:
+        paid_cents = sum(int(round(float(p.get("amount", 0)) * 100))
+                         for p in payments
+                         if p.get("source_id") == source.get("id")
+                         and p.get("status") == "paid")
+    total = (int(round(float(source.get("reserved_max", 0)) * 100))
+             + int(round(float(source.get("topup", 0)) * 100))
+             + int(round(float(source.get("recovered", 0)) * 100))
+             - paid_cents)
+    return total
+
+
 def voucher_summary(state, voucher: dict) -> dict:
     vid = voucher["id"]
     holdings = [h for h in state.data["holdings"] if h["voucher_id"] == vid]
+    advances = [a for a in state.data.get("advances", []) if a.get("voucher_id") == vid]
     return {
         "voucher": voucher,
         "shares": [sh for sh in voucher.get("shares", [])],
@@ -234,4 +259,5 @@ def voucher_summary(state, voucher: dict) -> dict:
         "splits": [s for s in state.data["splits"] if s["voucher_id"] == vid],
         "migrations": [m for m in state.data["migrations"] if m["voucher_id"] == vid],
         "investigations": [i for i in state.data["investigations"] if i["voucher_id"] == vid],
+        "advances": advances,
     }

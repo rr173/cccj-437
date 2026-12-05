@@ -1,10 +1,10 @@
 # 乡镇跨场联名券 · 共同补助结算服务
 
-用 Python 标准库实现的可复跑 HTTP 服务：多个乡镇市集发行跨场联名券，持券人可在门店核销部分权益获得真实服务，也可把未用份额拆给不同家人；服务把**共同补助按份额来源真正结给最后提供服务的门店**，并完整覆盖容量占用、合规闸门、停业改迁、重复服务调查更正、担保合同保留与追回挂起等规则。
+用 Python 标准库实现的可复跑 HTTP 服务：多个乡镇市集发行跨场联名券，持券人可在门店核销部分权益获得真实服务，也可把未用份额拆给不同家人；服务把**共同补助按份额来源真正结给最后提供服务的门店**，并完整覆盖容量占用、合规闸门、停业改迁、重复服务调查更正、担保合同保留与追回挂起等规则。另提供**应收补贴垫款**：修补店在出资方结算前先拿到垫款方自己的资金进货，补贴实际支付时按垫款本金先还垫款方、余额付门店，核销更正后按实际收款人分别追索。
 
 - 语言/依赖：Python 3.11，**仅标准库**（`http.server` + `json`），无需 `pip install`
 - 持久化：`data/state.json`（原子写入，重启可加载；`--reset` 一键复跑）
-- 测试：`python3 -m unittest discover -s tests`（35 个用例：原有 16 + 互换集市 19，含 HTTP 冒烟）
+- 测试：`python3 -m unittest discover -s tests`（50 个用例：原有 35 + 应收补贴垫款 15，含 HTTP 冒烟）
 - 端到端剧本：`bash scripts/run_demo.sh`（自动起服务、跑全流程、输出断言与账项）
 
 ## 快速开始
@@ -49,6 +49,21 @@ curl -s http://127.0.0.1:8000/report | python3 -m json.tool
 | 一场撮合最多 20 份、未知编号报错、已撤回/成交跳过；唯一编号幂等、同号不同集合冲突 | `run_match`：`TOO_MANY_MANDATES` / `NotFound` / `MATCH_ID_CONFLICT`，再次同号同集合返回原结果 |
 | 实际服务优先：调查成立后若使已委托份额不足，按受理顺序从后到前撤销未成交委托 | `engine._enforce_mandate_deliverability` 在 `investigate` 末尾执行；已完成交换不倒退、held 预约容量保留 |
 | 存在待成交委托的券不能最终关账；互换不产生核销/付款 | `close_voucher` 抛 `OPEN_MANDATES`；互换只调整 `holdings`，换得权益在服务时按**原券份额来源**结算 |
+| **应收补贴垫款**：登记垫款方及其自有资金到账，按整数分记账 | `advance_engine.py` 的 `create_lender` / `fund_lender`；垫款方现金另立 `lender_id` 台账（`FUNDING_IN` / `ADVANCE_OUT` / `RECOUP_IN` / `RECOVERY_RETURN_OUT` / `STORE_REPAY_IN`），与出资合同账分开 |
+| 门店提交垫款单，指定垫款方，列出本店一笔或多笔待付补贴及每笔拟垫金额，可用部分金额 | `create_advance`：`items[]` 每行 `payment_id` + `amount_cents`；只接受本店 `payable`/`suspended` 且计费仍有效的补贴 |
+| 仍有效但因同源资金不足挂起的补贴也可垫款 | `advance_engine` 接受 `suspended` 订单；垫款后仍按原“足额才能支付”规则，挂起时不视为已收回本金 |
+| 同一笔补贴可由不同垫款方分担；待收回本金合计不超过补贴金额 | 每行校验 `payment_advance_outstanding_cents ≤ 补贴金额`，并按份额来源累计 `source_outstanding_cents ≤ reserved_max` |
+| 整单必须有足够垫款方余额且每笔符合条件才受理；受理即扣款并记门店实收 | `create_advance` 计划阶段全量校验，任一失败整单不写状态；成功后 `ADVANCE_OUT` 并写入门店实收 `advance_receipts` |
+| 原系统实际支付补贴时按垫款本金分别付垫款方，余额付履约门店 | `settle_payment_with_advances`：整笔补贴须可足额支付（否则挂起），之后按受理顺序逐行 `RECOUP_IN` 给垫款方、余额 `store` 给门店；`pay_payment`/自动重试同路复用 |
+| 一次支付可查每笔实际收款金额、收款人及所结清垫款明细 | `GET /payments/{pid}/receipt`；`payment_receipts` 记 `entries[]`（`recoup`/`store` + 收款人 + `advance_line_id`） |
+| 推翻未支付补贴：门店立即欠各垫款方；新采纳回执不承接原垫款 | `overturn_payment` 未付路径：订单置 `void`，逐行生成门店欠款 `store_dues`（`overturned_unpaid`）；新采纳回执生成的新付款不带垫款 |
+| 推翻已支付补贴：按当时实际收款明细分别追回，可分次，各收款人只返还自己收到的 | 已付路径按 `payment_receipts.entries` 分别生成 `recoveries`（lender / store）；`recover` 可 `amount` 分次 |
+| 每实际从垫款方追回一笔才产生同额门店欠垫款方款项；追门店尾款不产生垫款欠款 | `apply_lender_recovery` 在实收回款时生成等额 `store_dues`；门店尾款追回只补回来来源、不建欠款 |
+| 垫款方返还从自己的可用资金支出；只有实际追回的钱才补回原担保来源 | `apply_lender_recovery` 校验并扣减垫款方余额；两类追回均在实际 `recover` 时才 `RECOVERY_IN` 增加来源 `recovered` |
+| 门店实际偿还金额回到对应垫款方资金，可分次、按原垫款明细入账 | `create_store_repayment` 按最早未偿 `store_dues` → 原 `advance_line_id` 分摊，`STORE_REPAY_IN` 增加垫款方现金 |
+| 新现金操作用业务编号去重；重送返回原结果，同号变更报冲突 | `biz_id` + `canonical` 指纹；`BIZ_ID_CONFLICT`（垫款方资金/垫款单/补贴支付/门店偿还各一） |
+| 支付、垫款和调查交错按受理顺序生效；失败垫款单不留部分入账 | 全部操作在 `state.lock` 内先校验后写入；失败单在写状态前抛出，测试断言快照完全不变 |
+| 金额用整数分；旧数据可直接使用，垫款之前已付补贴按原实收人处理 | 新接口 `*_cents` 一律整数分（`parse_cents` 拒绝小数分/布尔）；旧 float 记录经 `to_cents`/`from_cents` 桥接；已付旧付款不允许垫款、推翻仍按原收款门店追回 |
 
 ## 账务模型（来源桶 + 合同现金账）
 
@@ -114,6 +129,21 @@ GET  /payments
 POST /payments/{pid}/pay                # 资金不足返回 409 FUNDS_OCCUPIED，付款单转 suspended
 GET  /recoveries
 POST /recoveries/{rid}/recover          {amount?}                   # 实际追回，自动重试挂起付款
+
+# 应收补贴垫款（金额一律整数分，现金操作支持 biz_id 去重）
+POST /lenders                           {id,name}
+GET  /lenders                          垫款方汇总（余额/垫出/收回/门店欠款）
+GET  /lenders/{lid}
+POST /lenders/{lid}/funding             {amount_cents,biz_id?,note}
+POST /advances                          {store_id,lender_id,biz_id?,items:[{payment_id,amount_cents}]}
+GET  /advances
+GET  /advances/{aid}
+GET  /stores/{sid}/payment-orders       # 该店仍可垫款的补贴（payable/suspended，含剩余可垫额）
+POST /payments/{pid}/receive            {biz_id?}   # 原系统实际支付：先还本金后余额付门店，返回支付回执
+GET  /payments/{pid}/receipt            # 逐笔实际收款、收款人及所结清垫款明细
+GET  /payment-receipts
+POST /store-repayments                  {store_id,lender_id,amount_cents,biz_id?,advance_id?}
+GET  /store-dues                        # 门店欠各垫款方本金 + 偿还记录
 ```
 
 发券示例：
@@ -154,6 +184,22 @@ POST /mandates
 提交即视为同意按任一组合成交；`POST /matches` 只在 2–5 户的合法循环中挑选互不争用、
 成交家庭数最多、并列取委托编号列表字典序最小者，一次过户并写入可查询的成交清单。
 
+垫款示例（金额一律整数分；两家垫款方分担同一笔 55 元补贴）：
+
+```json
+POST /lenders                     {"id": "LEND-A", "name": "甲垫款方"}
+POST /lenders/LEND-A/funding      {"amount_cents": 10000, "biz_id": "FUND-A"}
+POST /advances
+{
+  "store_id": "ST-REPAIR-WANG", "lender_id": "LEND-A", "biz_id": "ADV-A",
+  "items": [{"payment_id": "PAY-0007", "amount_cents": 2000}]
+}
+POST /advances                    {"store_id": "ST-REPAIR-WANG", "lender_id": "LEND-B",
+                                   "items": [{"payment_id": "PAY-0007", "amount_cents": 1500}]}
+POST /payments/PAY-0007/receive   {"biz_id": "PAY-ADV-1"}
+# -> 回执 entries: recoup LEND-A 2000 分、recoup LEND-B 1500 分、store ST-REPAIR-WANG 2000 分
+```
+
 ## 目录结构
 
 ```
@@ -161,12 +207,16 @@ voucher_service/
   errors.py          业务错误码与 HTTP 状态映射
   state.py          JSON 持久化、原子写、ID 序列、线程锁
   rules.py          合规闸门、容量、来源桶/合同账与汇总
-  engine.py         VoucherService：全部用例与账务操作
+  engine.py         VoucherService：券生命周期、付款、调查、追回与报告
+  advance.py        垫款纯规则：整数分转换、垫款行未结本金、垫款方现金台账
+  advance_engine.py AdvanceOps mixin：垫款方/垫款单/补贴支付回执/门店欠款与偿还
   seed.py           确定性参考数据（3 市集 / 8 门店时段 / 2 出资合同）
   server.py         stdlib HTTP 路由与服务入口（python -m voucher_service.server）
-  demo_client.py     纯 HTTP 全流程剧本（含无现金互换集市）+ 25 项断言 + 中文账项输出
+  demo_client.py     纯 HTTP 全流程剧本（含无现金互换集市与应收补贴垫款）+ 33 项断言 + 中文账项输出
 tests/test_engine.py 16 个 unittest（规则、更正、挂起/追回/追加、迁移、防挤占、HTTP 冒烟）
 tests/test_swap_market.py 19 个 unittest（三方循环、贪心损失、字典序、份额争用、服务优先撤销、持久化、互换后原担保结算）
+tests/test_advance_lending.py 15 个 unittest（垫款方资金、分担/部分金额/上限、挂起补贴垫款、支付先还本金、
+                              付款后/未付款推翻的分别追索、门店分次偿还、业务编号去重与整单原子性、旧数据兼容、HTTP）
 scripts/run_demo.sh  重置→起服→剧本→关停，输出 demo_output.txt
 scripts/run_tests.sh 跑测试
 data/                state.json / final_report.json / server.log（运行产物）
@@ -182,4 +232,7 @@ demo_output.txt      最近一次一键演示的完整观察记录
 - 重复更正：最早合规签收采纳、推翻行保留与 +15 差额、追回单、85 元挂起（缺口 65）、
   追回自动支付、续期合同不覆盖、同源追加资金（65 元）解锁、复核期前不可关券
 - 补报超配额被整单拒绝且状态不变（不挤掉他人已确认服务）
+- 应收补贴垫款：垫款方资金入账与去重、两家垫款方分担同一补贴、部分金额垫款、待收回本金不超补贴、
+  挂起补贴也可垫款、支付时先还本金余额付门店、付款后按实际收款人分别分次追回、未付款推翻门店即欠款、
+  门店分次偿还按原垫款明细入账、失败垫款单整单不留痕、旧数据与整数分兼容、HTTP 接口冒烟
 - HTTP 接口冒烟 + 状态重启加载

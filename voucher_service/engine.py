@@ -17,7 +17,11 @@ programme:
   until actually received, and a new valid payee can be suspended;
 * recovery / same-source top-up flush suspended payments; contract renewal
   creates a new pool that never covers old shares;
-* final close after the post-review window releases remaining reservations.
+* final close after the post-review window releases remaining reservations;
+* receivable-subsidy advance lending (see ``advance_engine.AdvanceOps``): a store
+  may draw its subsidy early from an advance lender's own funds, the subsidy
+  payment then recoups lenders first and pays the store the residual, and an
+  overturned receipt recovers each actual recipient separately.
 """
 from __future__ import annotations
 
@@ -32,13 +36,16 @@ from .rules import (
     get_store,
     money,
     source_bucket_balance,
+    subsidy_capacity_cents,
     voucher_summary,
     check_capacity,
 )
 from .state import State, now_iso
+from .advance import to_cents, from_cents
+from .advance_engine import AdvanceOps
 
 
-class VoucherService:
+class VoucherService(AdvanceOps):
     def __init__(self, state: State | None = None):
         self.state = state or State()
 
@@ -714,6 +721,23 @@ class VoucherService:
             if p["status"] == "void":
                 raise Conflict("PAYMENT_VOID", f"付款单 {pid} 已作废")
             source = self.state.get("sources", p["source_id"])
+            if self.payment_has_advances(p):
+                # Subsidy carries advance principal(s): the whole amount must be
+                # fundable before anything moves, then principals go to lenders
+                # first and the residual tail goes to the store.
+                receipt = self.settle_payment_with_advances(p, source)
+                if receipt is None:
+                    block = self._advance_settlement_block(p, source)
+                    p["status"] = "suspended"
+                    p["blocked_reason"] = block["reason"]
+                    p["attempts"].append({"at": now_iso(), "result": "suspended", **block})
+                    self._save()
+                    raise Conflict("FUNDS_OCCUPIED",
+                                    "补贴资金不足以结清垫款本金与门店尾款，付款挂起；"
+                                    "待旧款追回或同源资金到账后支付",
+                                   {"payment_id": pid, **block})
+                self._save()
+                return p
             block = self._funding_block(source, p["amount"])
             if block:
                 p["status"] = "suspended"
@@ -726,6 +750,15 @@ class VoucherService:
             self._settle_payment(p, source)
             self._save()
             return p
+
+    def _advance_settlement_block(self, p: dict, source: dict) -> dict:
+        capacity = subsidy_capacity_cents(source, self.state.data["payments"],
+                                          self.state.data["ledger"])
+        amount = to_cents(p.get("amount"))
+        return {"available": from_cents(capacity), "amount": from_cents(amount),
+                "shortfall": from_cents(max(0, amount - capacity)),
+                "reason": f"补贴资金 {from_cents(capacity)} 元不足以结清本笔补贴 {from_cents(amount)} 元"
+                          f"（含垫款本金与门店尾款）"}
 
     def _settle_payment(self, p: dict, source: dict) -> None:
         p["status"] = "paid"
@@ -741,6 +774,15 @@ class VoucherService:
         source = self.state.get("sources", source_id)
         for p in self.state.data["payments"]:
             if p["source_id"] != source_id or p["status"] != "suspended":
+                continue
+            if self.payment_has_advances(p):
+                receipt = self.settle_payment_with_advances(p, source)
+                if receipt is None:
+                    block = self._advance_settlement_block(p, source)
+                    p["blocked_reason"] = block["reason"]
+                    p["attempts"].append({"at": now_iso(), "result": "still_suspended", **block})
+                    continue
+                paid_now.append(p)
                 continue
             block = self._funding_block(source, p["amount"])
             if block is None:
@@ -827,6 +869,7 @@ class VoucherService:
             self.state.data["investigations"].append(inv)
 
             new_recoveries = []
+            new_store_dues: list[dict] = []
             for r in overturned:
                 delta = money(adopted["amount"] - r["amount"])
                 r["status"] = "overturned"
@@ -845,6 +888,16 @@ class VoucherService:
                     pay = self.state.find("payments", "charge_id", chg["id"])
                     if pay is None:
                         continue
+                    if self.payment_has_advances(pay):
+                        # A subsidy that carries advance principal: the split is
+                        # by *actual recipient*.  Unpaid -> store immediately owes
+                        # each lender; paid -> per-recipient recoveries.
+                        outcome = self.overturn_payment(pay, inv_id)
+                        new_recoveries.extend(outcome["recoveries"])
+                        new_store_dues.extend(outcome["store_dues"])
+                        for rec in outcome["recoveries"]:
+                            pay["recovery_id"] = rec["id"]
+                        continue
                     if pay["status"] == "paid":
                         rec = {
                             "id": self.state.next_id("RCV"),
@@ -855,8 +908,11 @@ class VoucherService:
                             "payment_id": pay["id"],
                             "receipt_id": r["id"],
                             "store_id": pay["payee_store_id"],
+                            "recipient": "store",
                             "amount": pay["amount"],
+                            "amount_cents": to_cents(pay["amount"]),
                             "recovered_amount": 0.0,
+                            "recovered_cents": 0,
                             "status": "pending",
                             "reason": "duplicate_overturn",
                             "created_at": now_iso(),
@@ -924,6 +980,7 @@ class VoucherService:
                 "new_charge": charge,
                 "new_payment": payment,
                 "new_recoveries": new_recoveries,
+                "new_store_dues": new_store_dues,
                 "cancelled_mandates": cancelled_mandates,
             }
 
@@ -933,24 +990,34 @@ class VoucherService:
         with self.state.lock:
             rec = self.state.get("recoveries", recovery_id)
             if rec["status"] == "recovered":
-                return {"recovery": rec, "retried_payments": []}
+                return {"recovery": rec, "retried_payments": [], "store_dues": []}
             remaining = money(rec["amount"] - rec.get("recovered_amount", 0))
             amt = money(body.get("amount", remaining))
             if amt <= 0 or amt > remaining + 1e-9:
                 raise Unprocessable("BAD_RECOVERY_AMOUNT",
                                     f"追回金额应在 0..{remaining} 之间，请求 {amt}")
+            cents = to_cents(amt)
+            new_dues: list[dict] = []
+            if rec.get("recipient") == "lender":
+                # Returning principal is paid out of the lender's own fund, it
+                # restores the source, and only then does the store owe it back.
+                new_dues.append(self.apply_lender_recovery(rec, cents))
+                note = f"垫款方 {rec['lender_id']} 返还补贴本金，资金回到同源担保"
+            else:
+                note = f"旧款从门店 {rec.get('store_id')} 实际追回，资金回到同源担保"
             rec["recovered_amount"] = money(rec.get("recovered_amount", 0) + amt)
+            rec["recovered_cents"] = int(rec.get("recovered_cents", 0)) + cents
             rec["last_recovered_at"] = now_iso()
             if rec["recovered_amount"] + 1e-9 >= rec["amount"]:
                 rec["status"] = "recovered"
                 rec["recovered_at"] = now_iso()
-            self._ledger(rec["contract_id"], "RECOVERY_IN", amt, "recovery", rec["id"],
-                         f"旧款从门店 {rec['store_id']} 实际追回，资金回到同源担保")
+            self._ledger(rec["contract_id"], "RECOVERY_IN", amt, "recovery", rec["id"], note)
             src = self.state.get("sources", rec["source_id"])
             src["recovered"] = money(src.get("recovered", 0) + amt)
             paid_now = self._retry_suspended_for_source(src["id"])
             self._save()
-            return {"recovery": rec, "retried_payments": paid_now}
+            return {"recovery": rec, "retried_payments": paid_now,
+                    "store_dues": new_dues}
 
     # ----------------------------------------------------------------- close
     def close_voucher(self, vid: str, body: dict | None = None) -> dict:
@@ -1440,6 +1507,7 @@ class VoucherService:
                 "mandates": self.state.data["mandates"],
                 "matches": self.state.data["matches"],
                 "ledger": self.state.data["ledger"],
+                "advance_lending": self.advance_snapshot(),
                 "integrity": self.integrity_checks(),
             }
 
@@ -1467,6 +1535,52 @@ class VoucherService:
             if p["status"] == "paid":
                 led = [e for e in self.state.data["ledger"]
                        if e["kind"] == "PAY" and e["ref_id"] == p["id"]]
-                checks.append({"check": f"paid_ledger::{p['id']}", "ok": len(led) == 1,
-                               "amount": p["amount"]})
+                # An advance-settled payment is recorded as several PAY rows (one
+                # per lender principal, one store tail row) totalling its amount.
+                if p.get("advance_payment"):
+                    total = money(sum(-e["amount"] for e in led))
+                    checks.append({"check": f"paid_ledger::{p['id']}", "ok": total + 1e-9 >= p["amount"],
+                                   "amount": p["amount"], "ledger_total": total})
+                else:
+                    checks.append({"check": f"paid_ledger::{p['id']}", "ok": len(led) == 1,
+                                   "amount": p["amount"]})
+        # 5. Advance principal recorded against any one subsidy never exceeds it.
+        for p in self.state.data["payments"]:
+            advanced = sum(int(i.get("amount_cents", 0)) for i in self._advance_items_for(p["id"]))
+            if advanced:
+                checks.append({"check": f"advance_cap::{p['id']}",
+                               "ok": advanced <= to_cents(p.get("amount")) + 1e-9,
+                               "subsidy_cents": to_cents(p.get("amount")),
+                               "advanced_cents": advanced})
+        # 6. Every lender ledger nets to a non-negative cash balance.
+        for lender in self.state.data.get("lenders", []):
+            bal = self._lender_balance(lender)
+            checks.append({"check": f"lender_balance::{lender['id']}", "ok": bal >= 0,
+                           "balance_cents": bal})
+        # 7. Advance lines never explain more than the principal.  ``recouped``
+        #    is money taken from the subsidy; ``returned`` reverses part of it
+        #    when the receipt is overturned; store repayment is the separate debt
+        #    channel.  Each is capped by the principal, and returned never exceeds
+        #    what was actually recouped.
+        for a in self.state.data.get("advances", []):
+            for item in a.get("items", []):
+                principal = int(item.get("amount_cents", 0))
+                recouped = int(item.get("recouped_cents", 0))
+                returned = int(item.get("returned_cents", 0))
+                repaid = int(item.get("store_repaid_cents", 0))
+                checks.append({"check": f"advance_line::{item['id']}",
+                               "ok": recouped <= principal and returned <= recouped
+                               and repaid <= principal,
+                               "amount_cents": principal,
+                               "recouped_cents": recouped,
+                               "returned_cents": returned,
+                               "store_repaid_cents": repaid})
         return checks
+
+    def _advance_items_for(self, payment_id: str) -> list[dict]:
+        out = []
+        for a in self.state.data.get("advances", []):
+            for item in a.get("items", []):
+                if item.get("payment_id") == payment_id:
+                    out.append(item)
+        return out

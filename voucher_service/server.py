@@ -94,7 +94,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index") and method == "GET":
             return {
                 "service": "cross-market-voucher-settlement",
-                "description": "乡镇跨场联名券共同补助结算：拆份 / 预约占容 / 确认消耗 / 停业迁移 / 重复调查更正 / 担保账与追回挂起",
+                "description": "乡镇跨场联名券共同补助结算：拆份 / 预约占容 / 确认消耗 / 停业迁移 / 重复调查更正 / 担保账与追回挂起 / 应收补贴垫款",
                 "endpoints": [
                     "GET  /health", "GET  /report", "GET  /state", "GET  /ledger",
                     "POST /accounts", "GET /accounts",
@@ -114,6 +114,14 @@ class Handler(BaseHTTPRequestHandler):
                     "POST /mandates", "GET /mandates", "GET /mandates/{mid}",
                     "POST /mandates/{mid}/withdraw",
                     "POST /matches", "GET /matches", "GET /matches/{id}",
+                    "# 应收补贴垫款（金额一律整数分；现金操作支持 biz_id 去重）",
+                    "POST /lenders", "GET /lenders", "GET /lenders/{lid}",
+                    "POST /lenders/{lid}/funding",
+                    "POST /advances", "GET /advances", "GET /advances/{aid}",
+                    "GET  /stores/{sid}/payment-orders",
+                    "POST /payments/{pid}/receive",
+                    "GET  /payments/{pid}/receipt", "GET /payment-receipts",
+                    "POST /store-repayments", "GET /store-dues",
                 ],
                 "demo": "bash scripts/run_demo.sh   # 重置数据并跑完整 HTTP 剧本",
                 "tests": "bash scripts/run_tests.sh",
@@ -174,9 +182,40 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/matches" and method == "POST":
             return svc.run_match(body)
 
-        # /stores/{sid}/close
+        # ---- 应收补贴垫款 ------------------------------------------------
+        if path == "/lenders" and method == "GET":
+            return svc.list_lenders()
+        if path == "/lenders" and method == "POST":
+            return svc.create_lender(body)
+        if path == "/advances" and method == "GET":
+            return svc.list_advances()
+        if path == "/advances" and method == "POST":
+            return svc.create_advance(body)
+        if path == "/payment-receipts" and method == "GET":
+            return svc.list_payment_receipts()
+        if path == "/store-repayments" and method == "POST":
+            return svc.create_store_repayment(body)
+        if path == "/store-dues" and method == "GET":
+            return svc.list_store_dues()
+
+        # /stores/{sid}/close and /stores/{sid}/payment-orders
         if len(parts) == 3 and parts[0] == "stores" and parts[2] == "close" and method == "POST":
             return svc.close_store(parts[1], body)
+        if len(parts) == 3 and parts[0] == "stores" and parts[2] == "payment-orders" and method == "GET":
+            return svc.list_payment_orders(parts[1])
+        # /lenders/{lid}/funding and /lenders/{lid}
+        if len(parts) == 3 and parts[0] == "lenders" and parts[2] == "funding" and method == "POST":
+            return svc.fund_lender(parts[1], body)
+        if len(parts) == 2 and parts[0] == "lenders" and method == "GET":
+            return svc.lender_summary(svc.state.get("lenders", parts[1]))
+        # /advances/{aid}
+        if len(parts) == 2 and parts[0] == "advances" and method == "GET":
+            return svc.get_advance(parts[1])
+        # /payments/{pid}/receive and /payments/{pid}/receipt
+        if len(parts) == 3 and parts[0] == "payments" and parts[2] == "receive" and method == "POST":
+            return svc.record_payment_receipt(parts[1], body)
+        if len(parts) == 3 and parts[0] == "payments" and parts[2] == "receipt" and method == "GET":
+            return svc.payment_receipt(parts[1])
         # /contracts/{cid}/funding
         if len(parts) == 3 and parts[0] == "contracts" and parts[2] == "funding" and method == "POST":
             return svc.add_funding(parts[1], body)
