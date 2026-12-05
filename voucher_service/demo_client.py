@@ -329,16 +329,93 @@ def main() -> int:
           f"已收回 {render_money(rec_done['recovered_amount'])}")
     print(f"  自动重试付款: {[(p['id'], p['payee_store_id'], p['amount'], p['status']) for p in retried]}")
 
-    # --------------------------------------------------------------- 14. 最终关闭
-    step(14, "事后复核期（至 2026-12-20）结束后，以 as_of=2026-12-25 最终关闭两张券")
+    # --------------------------------------------------------------- 14. 无现金互换集市
+    step(14, "市集散场前的无现金互换：王/李/赵三户提交委托，三方循环各取所需")
+    for aid, name in [("ACCT-SUN", "孙师傅"), ("ACCT-QIAN", "钱婶")]:
+        api.ok("POST", "/accounts", {"id": aid, "name": name, "role": "持券开户人"})
+    # Dedicated swap-pool contracts so the demonstration is independent of the
+    # coverage already consumed by the earlier scenario.
+    api.ok("POST", "/contracts", {"id": "C-SWAP-FOOD", "merchant": "互换集市餐饮联保",
+                                  "guarantee_total": 300.0, "coverage": {"dining": 300.0}})
+    api.ok("POST", "/contracts", {"id": "C-SWAP-REP", "merchant": "互换集市修补联保",
+                                  "guarantee_total": 600.0,
+                                  "coverage": {"local_repair": 600.0}})
+    # Three fresh vouchers whose dining/repair shares sit under existing contracts.
+    for vid, holder in [("V-SWAP-W", "ACCT-WANG"), ("V-SWAP-L", "ACCT-LI"),
+                        ("V-SWAP-Z", "ACCT-ZHAO")]:
+        api.ok("POST", "/vouchers", {
+            "id": vid, "holder_id": holder, "locality": "青溪镇",
+            "market_scope": ["M-EAST", "M-WEST"],
+            "event_date": "2026-12-05", "valid_from": "2026-12-05",
+            "valid_to": "2026-12-08", "review_until": "2026-12-20",
+            "shares": [{"id": "SW-DINE", "benefit": "dining", "units": 1,
+                        "unit_cap": 25, "rules": {"same_event_day": True}},
+                       {"id": "SW-REP", "benefit": "local_repair", "units": 1,
+                        "unit_cap": 60, "rules": {"local_only": True}}],
+            "allocations": {"SW-DINE": "C-SWAP-FOOD", "SW-REP": "C-SWAP-REP"}})
+    # Wang wants Li's repair bundle; Li wants Zhao's repair bundle; Zhao wants
+    # Wang's repair bundle -> a 3-way cycle, each home gets the other's repair.
+    md_w = api.ok("POST", "/mandates", {
+        "id": "MD-W", "account_id": "ACCT-WANG",
+        "give": [{"voucher_id": "V-SWAP-W", "share_id": "SW-REP", "qty": 1}],
+        "accept": [[{"voucher_id": "V-SWAP-L", "share_id": "SW-REP", "qty": 1}]]})
+    md_l = api.ok("POST", "/mandates", {
+        "id": "MD-L", "account_id": "ACCT-LI",
+        "give": [{"voucher_id": "V-SWAP-L", "share_id": "SW-REP", "qty": 1}],
+        "accept": [[{"voucher_id": "V-SWAP-Z", "share_id": "SW-REP", "qty": 1}]]})
+    md_z = api.ok("POST", "/mandates", {
+        "id": "MD-Z", "account_id": "ACCT-ZHAO",
+        "give": [{"voucher_id": "V-SWAP-Z", "share_id": "SW-REP", "qty": 1}],
+        "accept": [[{"voucher_id": "V-SWAP-W", "share_id": "SW-REP", "qty": 1}]]})
+    for md in (md_w, md_l, md_z):
+        print(f"  委托 {md['id']} 账户 {md['account_id']} 交出 {md['give']} 接受 {len(md['accept'])} 个替代组合")
+    # Ordinary split is blocked while the unit is delegated.
+    api.expect_error("委托中的份额被普通拆份争用", "POST",
+                     "/vouchers/V-SWAP-W/split", {
+                         "share_id": "SW-REP", "from_account_id": "ACCT-WANG",
+                         "to_account_id": "ACCT-SUN", "units": 1},
+                     "SPLIT_QTY_INVALID")
+    match = api.ok("POST", "/matches", {"id": "MAT-SESSION-1",
+                                        "mandate_ids": ["MD-W", "MD-L", "MD-Z"],
+                                        "operator": "市集运营撮合员"})
+    check(match["households"] == 3 and len(match["cycles"]) == 1,
+          "三方循环各自整组收下所需权益，成交家庭数 3",
+          json.dumps(match["cycles"], ensure_ascii=False))
+    for ex in match["exchanges"]:
+        print(f"  过户 {ex['from_account_id']} -> {ex['to_account_id']} "
+              f"{ex['voucher_id']}/{ex['share_id']} {ex['qty']} 份")
+    # Repeat session is idempotent; same id with a different set is a conflict.
+    again = api.ok("POST", "/matches", {"id": "MAT-SESSION-1",
+                                        "mandate_ids": ["MD-Z", "MD-W", "MD-L"]})
+    check(again["exchanges"] == match["exchanges"], "重复发起同一撮合返回原结果，不重复交换")
+    api.expect_error("同编号不同委托集合", "POST", "/matches",
+                     {"id": "MAT-SESSION-1", "mandate_ids": ["MD-W", "MD-L"]},
+                     "MATCH_ID_CONFLICT")
+    # After the swap, each home services the repair unit it received; the
+    # settlement still charges the original share's guarantee contract.
+    svc_report_swap = None
+    conf_sw = api.ok("POST", "/reservations", {
+        "voucher_id": "V-SWAP-W", "share_id": "SW-REP", "account_id": "ACCT-ZHAO",
+        "store_id": "ST-REPAIR-WANG", "slot_id": "SL-REP-WANG-1207"})
+    conf_sw = api.ok("POST", f"/reservations/{conf_sw['id']}/confirm",
+                     {"signed_at": "2026-12-07T09:40:00"})
+    pay_sw = api.ok("POST", f"/payments/{conf_sw['payment']['id']}/pay", {})
+    check(pay_sw["status"] == "paid" and conf_sw["payment"]["contract_id"] == "C-SWAP-REP",
+          "换到的权益在实际服务时按原券担保合同结算（C-SWAP-REP，55 元）",
+          json.dumps(conf_sw["payment"], ensure_ascii=False))
+    print(f"  赵桂兰用换得的王券修补份额到王记服务，付款 {pay_sw['amount']} 元 "
+          f"挂在原担保 {pay_sw['contract_id']}")
+
+    # --------------------------------------------------------------- 15. 最终关闭
+    step(15, "事后复核期（至 2026-12-20）结束后，以 as_of=2026-12-25 最终关闭原有两张券")
     c1 = api.ok("POST", "/vouchers/V-2026-1205-01/close", {"as_of": "2026-12-25T10:00:00"})
     c2 = api.ok("POST", "/vouchers/V-2026-1207-02/close", {"as_of": "2026-12-25T10:00:00"})
     check(c1["voucher"]["status"] == "closed" and c2["voucher"]["status"] == "closed",
           "两张券均已最终关闭，剩余保留额度释放回担保合同")
     # 复核期未到的关闭应被拒（用一张未关闭券演示不了；改为校验接口规则已由单测覆盖）
 
-    # --------------------------------------------------------------- 15. 全量账项观察
-    step(15, "最终观察：真实消耗、回执裁决、付款账项、追回与担保合同账")
+    # --------------------------------------------------------------- 16. 全量账项观察
+    step(16, "最终观察：真实消耗、回执裁决、付款账项、追回与担保合同账")
     report = api.ok("GET", "/report")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
@@ -373,6 +450,18 @@ def main() -> int:
     for r in report["recoveries"]:
         print(f"    {r['id']:<10} 合同 {r['contract_id']:<12} 门店 {r['store_id']:<16} "
               f"应追 {r['amount']:>6.2f} 已收回 {r['recovered_amount']:>6.2f} 状态 {r['status']}")
+
+    print("\n  【无现金互换：委托与成交清单】")
+    for m in report["mandates"]:
+        print(f"    委托 {m['id']:<6} 账户 {m['account_id']:<12} 状态 {m['status']:<20} "
+              f"交出 {[(i['voucher_id'], i['share_id'], i['qty']) for i in m['give']]}")
+    for mt in report["matches"]:
+        print(f"    撮合 {mt['id']} 成交家庭数 {mt['households']} 选中 {mt['selected_mandate_ids']}")
+        for cyc in mt["cycles"]:
+            print(f"      循环 {cyc['account_ids']} (委托 {cyc['mandate_ids']})")
+        for ex in mt["exchanges"]:
+            print(f"      过户 {ex['from_account_id']} -> {ex['to_account_id']} "
+                  f"{ex['voucher_id']}/{ex['share_id']} {ex['qty']} 份")
 
     print("\n  【担保合同账（按份额来源找担保余额与收款门店）】")
     for c in report["contracts"]:

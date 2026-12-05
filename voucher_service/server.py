@@ -111,6 +111,9 @@ class Handler(BaseHTTPRequestHandler):
                     "POST /investigations", "GET /investigations",
                     "GET /payments", "POST /payments/{pid}/pay",
                     "GET /recoveries", "POST /recoveries/{rid}/recover",
+                    "POST /mandates", "GET /mandates", "GET /mandates/{mid}",
+                    "POST /mandates/{mid}/withdraw",
+                    "POST /matches", "GET /matches", "GET /matches/{id}",
                 ],
                 "demo": "bash scripts/run_demo.sh   # 重置数据并跑完整 HTTP 剧本",
                 "tests": "bash scripts/run_tests.sh",
@@ -162,6 +165,14 @@ class Handler(BaseHTTPRequestHandler):
             return svc.investigate(body)
         if path == "/ledger" and method == "GET":
             return {"ledger": svc.state.data["ledger"]}
+        if path == "/mandates" and method == "GET":
+            return {"mandates": svc.state.data["mandates"]}
+        if path == "/mandates" and method == "POST":
+            return svc.create_mandate(body)
+        if path == "/matches" and method == "GET":
+            return {"matches": svc.state.data["matches"]}
+        if path == "/matches" and method == "POST":
+            return svc.run_match(body)
 
         # /stores/{sid}/close
         if len(parts) == 3 and parts[0] == "stores" and parts[2] == "close" and method == "POST":
@@ -196,6 +207,14 @@ class Handler(BaseHTTPRequestHandler):
         # /recoveries/{rid}/recover
         if len(parts) == 3 and parts[0] == "recoveries" and parts[2] == "recover" and method == "POST":
             return svc.recover(parts[1], body)
+        # /mandates/{mid} and /mandates/{mid}/withdraw
+        if len(parts) == 2 and parts[0] == "mandates" and method == "GET":
+            return svc.state.get("mandates", parts[1])
+        if len(parts) == 3 and parts[0] == "mandates" and parts[2] == "withdraw" and method == "POST":
+            return svc.withdraw_mandate(parts[1])
+        # /matches/{id}
+        if len(parts) == 2 and parts[0] == "matches" and method == "GET":
+            return svc.state.get("matches", parts[1])
 
         raise ServiceError("ROUTE_NOT_FOUND", f"没有这样的接口: {method} {path}", 404)
 

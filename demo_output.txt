@@ -2,9 +2,9 @@
 ==============================================================================
   跨乡镇市集联名券 · 共同补助结算 HTTP 全流程观察
 ==============================================================================
-服务地址: http://127.0.0.1:8000
+服务地址: http://127.0.0.1:8095
   ✅ 校验: HTTP 服务健康
-健康检查: {"status": "ok", "service": "cross-market-voucher-settlement", "collections": {"accounts": 0, "markets": 3, "stores": 8, "contracts": 2, "vouchers": 0, "holdings": 0, "sources": 0, "reservations": 0, "receipts": 0, "charges": 0, "payments": 0, "recoveries": 0, "splits": 0, "migrations": 0, "investigations": 0, "ledger": 2}}
+健康检查: {"status": "ok", "service": "cross-market-voucher-settlement", "collections": {"accounts": 0, "markets": 3, "stores": 8, "contracts": 2, "vouchers": 0, "holdings": 0, "sources": 0, "reservations": 0, "receipts": 0, "charges": 0, "payments": 0, "recoveries": 0, "splits": 0, "migrations": 0, "investigations": 0, "mandates": 0, "matches": 0, "ledger": 2}}
 
 ── 步骤 0：参考数据：市集 / 门店时段费率容量 / 商户出资合同（服务启动时播种）
 ──────────────────────────────────────────────────────────────────────────────
@@ -117,11 +117,28 @@
   追回单 RCV-0001 状态 recovered 已收回 70.00 元
   自动重试付款: [('PAY-0004', 'ST-REPAIR-NEW', 85.0, 'paid')]
 
-── 步骤 14：事后复核期（至 2026-12-20）结束后，以 as_of=2026-12-25 最终关闭两张券
+── 步骤 14：市集散场前的无现金互换：王/李/赵三户提交委托，三方循环各取所需
+──────────────────────────────────────────────────────────────────────────────
+  委托 MD-W 账户 ACCT-WANG 交出 [{'voucher_id': 'V-SWAP-W', 'share_id': 'SW-REP', 'qty': 1}] 接受 1 个替代组合
+  委托 MD-L 账户 ACCT-LI 交出 [{'voucher_id': 'V-SWAP-L', 'share_id': 'SW-REP', 'qty': 1}] 接受 1 个替代组合
+  委托 MD-Z 账户 ACCT-ZHAO 交出 [{'voucher_id': 'V-SWAP-Z', 'share_id': 'SW-REP', 'qty': 1}] 接受 1 个替代组合
+  ✅ 校验: 委托中的份额被普通拆份争用 被拒绝且错误码为 SPLIT_QTY_INVALID
+     ↳ 预期拒绝: [SPLIT_QTY_INVALID] 可拆份额为 0，请求拆出 1
+  ✅ 校验: 三方循环各自整组收下所需权益，成交家庭数 3
+  过户 ACCT-WANG -> ACCT-ZHAO V-SWAP-W/SW-REP 1 份
+  过户 ACCT-ZHAO -> ACCT-LI V-SWAP-Z/SW-REP 1 份
+  过户 ACCT-LI -> ACCT-WANG V-SWAP-L/SW-REP 1 份
+  ✅ 校验: 重复发起同一撮合返回原结果，不重复交换
+  ✅ 校验: 同编号不同委托集合 被拒绝且错误码为 MATCH_ID_CONFLICT
+     ↳ 预期拒绝: [MATCH_ID_CONFLICT] 撮合编号 MAT-SESSION-1 已用于另一组委托，不能重复使用；重复发起同一场须返回原结果
+  ✅ 校验: 换到的权益在实际服务时按原券担保合同结算（C-SWAP-REP，55 元）
+  赵桂兰用换得的王券修补份额到王记服务，付款 55.0 元 挂在原担保 C-SWAP-REP
+
+── 步骤 15：事后复核期（至 2026-12-20）结束后，以 as_of=2026-12-25 最终关闭原有两张券
 ──────────────────────────────────────────────────────────────────────────────
   ✅ 校验: 两张券均已最终关闭，剩余保留额度释放回担保合同
 
-── 步骤 15：最终观察：真实消耗、回执裁决、付款账项、追回与担保合同账
+── 步骤 16：最终观察：真实消耗、回执裁决、付款账项、追回与担保合同账
 ──────────────────────────────────────────────────────────────────────────────
 完整报告 JSON 已写入: /workspace/data/final_report.json
 
@@ -132,6 +149,18 @@
     · 账户 ACCT-LI      权益 SH-DINE    dining       持有 1 份 / 已确认消耗 1 份 (上限 25.0 元/份, 最高保留 50.0)
   券 V-2026-1207-02（QM-JM-20261207-02）状态=closed 复核期至 2026-12-20
     · 账户 ACCT-ZHAO    权益 SH-REP-V2  local_repair 持有 1 份 / 已确认消耗 1 份 (上限 60.0 元/份, 最高保留 60.0)
+  券 V-SWAP-W（V-SWAP-W）状态=active 复核期至 2026-12-20
+    · 账户 ACCT-WANG    权益 SW-DINE    dining       持有 1 份 / 已确认消耗 0 份 (上限 25.0 元/份, 最高保留 25.0)
+    · 账户 ACCT-WANG    权益 SW-REP     local_repair 持有 0 份 / 已确认消耗 0 份 (上限 60.0 元/份, 最高保留 60.0)
+    · 账户 ACCT-ZHAO    权益 SW-REP     local_repair 持有 1 份 / 已确认消耗 1 份 (上限 60.0 元/份, 最高保留 60.0)
+  券 V-SWAP-L（V-SWAP-L）状态=active 复核期至 2026-12-20
+    · 账户 ACCT-LI      权益 SW-DINE    dining       持有 1 份 / 已确认消耗 0 份 (上限 25.0 元/份, 最高保留 25.0)
+    · 账户 ACCT-LI      权益 SW-REP     local_repair 持有 0 份 / 已确认消耗 0 份 (上限 60.0 元/份, 最高保留 60.0)
+    · 账户 ACCT-WANG    权益 SW-REP     local_repair 持有 1 份 / 已确认消耗 0 份 (上限 60.0 元/份, 最高保留 60.0)
+  券 V-SWAP-Z（V-SWAP-Z）状态=active 复核期至 2026-12-20
+    · 账户 ACCT-ZHAO    权益 SW-DINE    dining       持有 1 份 / 已确认消耗 0 份 (上限 25.0 元/份, 最高保留 25.0)
+    · 账户 ACCT-ZHAO    权益 SW-REP     local_repair 持有 0 份 / 已确认消耗 0 份 (上限 60.0 元/份, 最高保留 60.0)
+    · 账户 ACCT-LI      权益 SW-REP     local_repair 持有 1 份 / 已确认消耗 0 份 (上限 60.0 元/份, 最高保留 60.0)
 
   【回执与重复调查裁决（被推翻行保留 + 差额）】
     RCP-0001   confirmed            ST-NOODLE        签收 2026-12-05T12:10:00 金额  20.00 来源=booking 
@@ -139,6 +168,7 @@
     RCP-0003   overturned           ST-REPAIR-OLD    签收 2026-12-06T10:05:00 金额  70.00 来源=booking 采纳行=RCP-0004 差额 +15.00
     RCP-0004   adopted              ST-REPAIR-NEW    签收 2026-12-06T08:40:00 金额  85.00 来源=supplementary 
     RCP-0005   confirmed            ST-REPAIR-WANG   签收 2026-12-07T09:40:00 金额  55.00 来源=booking 
+    RCP-0006   confirmed            ST-REPAIR-WANG   签收 2026-12-07T09:40:00 金额  55.00 来源=booking 
     调查 INV-0001: 采纳 RCP-0004，推翻 ['RCP-0003']
 
   【付款账项：共同补助真正结给最后提供服务的门店】
@@ -147,9 +177,20 @@
     PAY-0003   -> 收款门店 ST-REPAIR-OLD    合同 C-REPAIR     金额  70.00 状态 paid      关联回执 RCP-0003
     PAY-0004   -> 收款门店 ST-REPAIR-NEW    合同 C-REPAIR     金额  85.00 状态 paid      关联回执 RCP-0004
     PAY-0005   -> 收款门店 ST-REPAIR-WANG   合同 C-REPAIR     金额  55.00 状态 paid      关联回执 RCP-0005
+    PAY-0006   -> 收款门店 ST-REPAIR-WANG   合同 C-SWAP-REP   金额  55.00 状态 paid      关联回执 RCP-0006
 
   【追回账项】
     RCV-0001   合同 C-REPAIR     门店 ST-REPAIR-OLD    应追  70.00 已收回  70.00 状态 recovered
+
+  【无现金互换：委托与成交清单】
+    委托 MD-W   账户 ACCT-WANG    状态 matched              交出 [('V-SWAP-W', 'SW-REP', 1)]
+    委托 MD-L   账户 ACCT-LI      状态 matched              交出 [('V-SWAP-L', 'SW-REP', 1)]
+    委托 MD-Z   账户 ACCT-ZHAO    状态 matched              交出 [('V-SWAP-Z', 'SW-REP', 1)]
+    撮合 MAT-SESSION-1 成交家庭数 3 选中 ['MD-L', 'MD-W', 'MD-Z']
+      循环 ['ACCT-WANG', 'ACCT-ZHAO', 'ACCT-LI'] (委托 ['MD-W', 'MD-Z', 'MD-L'])
+      过户 ACCT-WANG -> ACCT-ZHAO V-SWAP-W/SW-REP 1 份
+      过户 ACCT-ZHAO -> ACCT-LI V-SWAP-Z/SW-REP 1 份
+      过户 ACCT-LI -> ACCT-WANG V-SWAP-L/SW-REP 1 份
 
   【担保合同账（按份额来源找担保余额与收款门店）】
     合同 C-FOOD 青溪东市餐饮商户联保合同
@@ -158,7 +199,7 @@
         LED LED-0003 RESERVE              50.00 (source:SRC-0001) 发券全额保留 V-2026-1205-01/SH-DINE 最高可用补助 50.0
         LED LED-0005 PAY                 -20.00 (payment:PAY-0001) 向收款门店 ST-NOODLE 结算补贴
         LED LED-0006 PAY                 -25.00 (payment:PAY-0002) 向收款门店 ST-CANTEEN 结算补贴
-        LED LED-0013 RESERVE_RELEASE       5.00 (source:SRC-0001) 券及事后复核期最终关闭，释放该份额保留额度的剩余部分
+        LED LED-0022 RESERVE_RELEASE       5.00 (source:SRC-0001) 券及事后复核期最终关闭，释放该份额保留额度的剩余部分
     合同 C-REPAIR 青溪镇修补行会出资合同
       担保总额 300.00 | 现金余额 160.00 | 在保来源最大保留 0.00 | 来源桶剩余 0.00 | 已付门店毛额 210.00 | 追回中 0.00 | 已追回 70.00
         LED LED-0002 GUARANTEE           300.00 (contract:C-REPAIR) 商户出资合同担保资金入账
@@ -168,11 +209,24 @@
         LED LED-0010 PAY                 -55.00 (payment:PAY-0005) 向收款门店 ST-REPAIR-WANG 结算补贴
         LED LED-0011 RECOVERY_IN          70.00 (recovery:RCV-0001) 旧款从门店 ST-REPAIR-OLD 实际追回，资金回到同源担保
         LED LED-0012 PAY                 -85.00 (payment:PAY-0004) 向收款门店 ST-REPAIR-NEW 结算补贴
-        LED LED-0014 RESERVE_RELEASE       5.00 (source:SRC-0002) 券及事后复核期最终关闭，释放该份额保留额度的剩余部分
-        LED LED-0015 RESERVE_RELEASE       5.00 (source:SRC-0003) 券及事后复核期最终关闭，释放该份额保留额度的剩余部分
+        LED LED-0023 RESERVE_RELEASE       5.00 (source:SRC-0002) 券及事后复核期最终关闭，释放该份额保留额度的剩余部分
+        LED LED-0024 RESERVE_RELEASE       5.00 (source:SRC-0003) 券及事后复核期最终关闭，释放该份额保留额度的剩余部分
     合同 C-REPAIR-R2 青溪镇修补行会出资合同（2027 续期）
       担保总额 500.00 | 现金余额 500.00 | 在保来源最大保留 0.00 | 来源桶剩余 0.00 | 已付门店毛额 0.00 | 追回中 0.00 | 已追回 0.00 | 续期自 C-REPAIR
         LED LED-0008 GUARANTEE           500.00 (contract:C-REPAIR-R2) 商户出资合同担保资金入账
+    合同 C-SWAP-FOOD 互换集市餐饮联保
+      担保总额 300.00 | 现金余额 300.00 | 在保来源最大保留 75.00 | 来源桶剩余 75.00 | 已付门店毛额 0.00 | 追回中 0.00 | 已追回 0.00
+        LED LED-0013 GUARANTEE           300.00 (contract:C-SWAP-FOOD) 商户出资合同担保资金入账
+        LED LED-0015 RESERVE              25.00 (source:SRC-0004) 发券全额保留 V-SWAP-W/SW-DINE 最高可用补助 25.0
+        LED LED-0017 RESERVE              25.00 (source:SRC-0006) 发券全额保留 V-SWAP-L/SW-DINE 最高可用补助 25.0
+        LED LED-0019 RESERVE              25.00 (source:SRC-0008) 发券全额保留 V-SWAP-Z/SW-DINE 最高可用补助 25.0
+    合同 C-SWAP-REP 互换集市修补联保
+      担保总额 600.00 | 现金余额 545.00 | 在保来源最大保留 180.00 | 来源桶剩余 125.00 | 已付门店毛额 55.00 | 追回中 0.00 | 已追回 0.00
+        LED LED-0014 GUARANTEE           600.00 (contract:C-SWAP-REP) 商户出资合同担保资金入账
+        LED LED-0016 RESERVE              60.00 (source:SRC-0005) 发券全额保留 V-SWAP-W/SW-REP 最高可用补助 60.0
+        LED LED-0018 RESERVE              60.00 (source:SRC-0007) 发券全额保留 V-SWAP-L/SW-REP 最高可用补助 60.0
+        LED LED-0020 RESERVE              60.00 (source:SRC-0009) 发券全额保留 V-SWAP-Z/SW-REP 最高可用补助 60.0
+        LED LED-0021 PAY                 -55.00 (payment:PAY-0006) 向收款门店 ST-REPAIR-WANG 结算补贴
 
   【门店时段最终占用】
     ST-NOODLE          SL-DINE-E-1205         容量 30 已占  1 剩余 29 门店状态=open
@@ -182,30 +236,48 @@
     ST-REPAIR-OLD      SL-REP-OLD-1206        容量  8 已占  1 剩余  7 门店状态=open
     ST-REPAIR-NEW      SL-REP-NEW-1206        容量  6 已占  1 剩余  5 门店状态=open
     ST-REPAIR-SHUT     SL-REP-SHUT-1207       容量  4 已占  0 剩余  4 门店状态=closed
-    ST-REPAIR-WANG     SL-REP-WANG-1207       容量 10 已占  1 剩余  9 门店状态=open
+    ST-REPAIR-WANG     SL-REP-WANG-1207       容量 10 已占  2 剩余  8 门店状态=open
 
   【账务完整性校验】
     ✅ contract_cash::C-FOOD {'cash_balance': 75.0}
     ✅ contract_cash::C-REPAIR {'cash_balance': 160.0}
     ✅ contract_cash::C-REPAIR-R2 {'cash_balance': 500.0}
+    ✅ contract_cash::C-SWAP-FOOD {'cash_balance': 300.0}
+    ✅ contract_cash::C-SWAP-REP {'cash_balance': 545.0}
     ✅ source_quota::SRC-0001 {'reserved_max': 50.0, 'effective_charged': 45.0}
     ✅ source_quota::SRC-0002 {'reserved_max': 90.0, 'effective_charged': 85.0}
     ✅ source_quota::SRC-0003 {'reserved_max': 60.0, 'effective_charged': 55.0}
+    ✅ source_quota::SRC-0004 {'reserved_max': 25.0, 'effective_charged': 0.0}
+    ✅ source_quota::SRC-0005 {'reserved_max': 60.0, 'effective_charged': 55.0}
+    ✅ source_quota::SRC-0006 {'reserved_max': 25.0, 'effective_charged': 0.0}
+    ✅ source_quota::SRC-0007 {'reserved_max': 60.0, 'effective_charged': 0.0}
+    ✅ source_quota::SRC-0008 {'reserved_max': 25.0, 'effective_charged': 0.0}
+    ✅ source_quota::SRC-0009 {'reserved_max': 60.0, 'effective_charged': 0.0}
     ✅ holding_units::HOLD-0001 {'units': 1, 'consumed': 1}
     ✅ holding_units::HOLD-0002 {'units': 1, 'consumed': 1}
     ✅ holding_units::HOLD-0003 {'units': 1, 'consumed': 1}
     ✅ holding_units::HOLD-0004 {'units': 1, 'consumed': 1}
+    ✅ holding_units::HOLD-0005 {'units': 1, 'consumed': 0}
+    ✅ holding_units::HOLD-0006 {'units': 0, 'consumed': 0}
+    ✅ holding_units::HOLD-0007 {'units': 1, 'consumed': 0}
+    ✅ holding_units::HOLD-0008 {'units': 0, 'consumed': 0}
+    ✅ holding_units::HOLD-0009 {'units': 1, 'consumed': 0}
+    ✅ holding_units::HOLD-0010 {'units': 0, 'consumed': 0}
+    ✅ holding_units::HOLD-0011 {'units': 1, 'consumed': 1}
+    ✅ holding_units::HOLD-0012 {'units': 1, 'consumed': 0}
+    ✅ holding_units::HOLD-0013 {'units': 1, 'consumed': 0}
     ✅ paid_ledger::PAY-0001 {'amount': 20.0}
     ✅ paid_ledger::PAY-0002 {'amount': 25.0}
     ✅ paid_ledger::PAY-0003 {'amount': 70.0}
     ✅ paid_ledger::PAY-0004 {'amount': 85.0}
     ✅ paid_ledger::PAY-0005 {'amount': 55.0}
+    ✅ paid_ledger::PAY-0006 {'amount': 55.0}
   ✅ 校验: 全部账务完整性校验通过（份额不超保留、持仓不超份数、已付必有账）
 
 ==============================================================================
   演示结论
 ==============================================================================
-  断言通过 20 / 20，失败 0
+  断言通过 25 / 25，失败 0
   观察到的真实账项要点：
    1) 同一券餐饮份额经拆份由王建国、李晓梅两个开户人分别核销 25 + 20 元；
    2) 陈师傅停业后赵桂兰的未确认修补预约经同意迁至王记，实付 55 元；

@@ -4,7 +4,7 @@
 
 - 语言/依赖：Python 3.11，**仅标准库**（`http.server` + `json`），无需 `pip install`
 - 持久化：`data/state.json`（原子写入，重启可加载；`--reset` 一键复跑）
-- 测试：`python3 -m unittest discover -s tests`（16 个用例，含 HTTP 冒烟）
+- 测试：`python3 -m unittest discover -s tests`（35 个用例：原有 16 + 互换集市 19，含 HTTP 冒烟）
 - 端到端剧本：`bash scripts/run_demo.sh`（自动起服务、跑全流程、输出断言与账项）
 
 ## 快速开始
@@ -44,6 +44,11 @@ curl -s http://127.0.0.1:8000/report | python3 -m json.tool
 | 额度保留到券及事后复核期最终关闭；已付/应收追回款实际收回前仍占资金 | 来源桶余额 `reserved_max + topup + recovered − paid_out`；推翻的已付款仍计入 `paid_out`，追回只有**实际入账**才增加 `recovered`；`POST /vouchers/{id}/close` 要求 `as_of ≥ review_until` 且无 held 预约/未结付款，关闭后才写 `RESERVE_RELEASE` |
 | 更正后新收款门店需付款但保留资金被旧行占用：实耗照记、新付款挂起，待旧款追回或同源新资金到账 | 采纳回执照常生成有效 `charge` 与 `payment`；桶余额不足时付款单 `suspended`（带 `shortfall`）；`POST /recoveries/{id}/recover` 或 `POST /contracts/{cid}/funding`（带 `source_id`）后自动重试挂起单 |
 | 迁移持券人/履约门店不转移担保责任；合同续期新补助不覆盖旧已用份额 | 拆份只新建/调整 `holding`；续期 `POST /contracts` 带 `renewed_from` 生成**独立新合同池**，旧份额来源仍指向旧合同；剧本中续期 500 元后旧付款仍 `FUNDS_OCCUPIED` |
+| **无现金互换集市**：持券人提交整组交出 + 多个整组收下组合；撮合选最大成交家庭数、并列取委托编号字典序最小 | `engine.create_mandate` / `withdraw_mandate` / `run_match`；`_select_swap_cycles` 对 2–5 户循环做不相争选择（SCC 界 + 分支定界） |
+| 待成交委托占用的份额不能被拆份/预约/确认争用，也不重复委托 | `engine._disposable_units` 统一扣减 `consumed + held 预约 + 其他待成交委托`；`split`/`reserve`/`confirm`/`create_mandate` 均据此校验 |
+| 一场撮合最多 20 份、未知编号报错、已撤回/成交跳过；唯一编号幂等、同号不同集合冲突 | `run_match`：`TOO_MANY_MANDATES` / `NotFound` / `MATCH_ID_CONFLICT`，再次同号同集合返回原结果 |
+| 实际服务优先：调查成立后若使已委托份额不足，按受理顺序从后到前撤销未成交委托 | `engine._enforce_mandate_deliverability` 在 `investigate` 末尾执行；已完成交换不倒退、held 预约容量保留 |
+| 存在待成交委托的券不能最终关账；互换不产生核销/付款 | `close_voucher` 抛 `OPEN_MANDATES`；互换只调整 `holdings`，换得权益在服务时按**原券份额来源**结算 |
 
 ## 账务模型（来源桶 + 合同现金账）
 
@@ -97,6 +102,14 @@ GET  /receipts
 POST /investigations                    {receipt_ids:[...],operator?}  # 重复调查裁决
 GET  /investigations
 
+POST /mandates                          {id?,account_id,give:[{voucher_id,share_id,qty}],accept:[[...]]}
+GET  /mandates
+GET  /mandates/{mid}
+POST /mandates/{mid}/withdraw           # 成交前撤回，恢复可处分份额
+POST /matches                           {id,mandate_ids:[...],operator?}  # 启动一场撮合（≤20）
+GET  /matches
+GET  /matches/{id}                      # 可重新查询的成交清单
+
 GET  /payments
 POST /payments/{pid}/pay                # 资金不足返回 409 FUNDS_OCCUPIED，付款单转 suspended
 GET  /recoveries
@@ -122,6 +135,25 @@ POST /recoveries/{rid}/recover          {amount?}                   # 实际追�
 }
 ```
 
+互换委托与撮合示例：
+
+```json
+POST /mandates
+{
+  "id": "MD-W", "account_id": "ACCT-WANG",
+  "give":   [{"voucher_id": "V-A", "share_id": "SH-REP", "qty": 1}],
+  "accept": [
+    [{"voucher_id": "V-B", "share_id": "SH-REP", "qty": 1}],
+    [{"voucher_id": "V-C", "share_id": "SH-REP", "qty": 1}]
+  ]
+}
+```
+
+`give` 为一整组交出的券份（券号 + 权益号 + 数量，同券同权益自动合并）；`accept`
+为一个或多个整组替代组合，成交后收到的组合与交出组合逐份（券号、权益号、数量）相等。
+提交即视为同意按任一组合成交；`POST /matches` 只在 2–5 户的合法循环中挑选互不争用、
+成交家庭数最多、并列取委托编号列表字典序最小者，一次过户并写入可查询的成交清单。
+
 ## 目录结构
 
 ```
@@ -132,8 +164,9 @@ voucher_service/
   engine.py         VoucherService：全部用例与账务操作
   seed.py           确定性参考数据（3 市集 / 8 门店时段 / 2 出资合同）
   server.py         stdlib HTTP 路由与服务入口（python -m voucher_service.server）
-  demo_client.py     纯 HTTP 全流程剧本 + 20 项断言 + 中文账项输出
+  demo_client.py     纯 HTTP 全流程剧本（含无现金互换集市）+ 25 项断言 + 中文账项输出
 tests/test_engine.py 16 个 unittest（规则、更正、挂起/追回/追加、迁移、防挤占、HTTP 冒烟）
+tests/test_swap_market.py 19 个 unittest（三方循环、贪心损失、字典序、份额争用、服务优先撤销、持久化、互换后原担保结算）
 scripts/run_demo.sh  重置→起服→剧本→关停，输出 demo_output.txt
 scripts/run_tests.sh 跑测试
 data/                state.json / final_report.json / server.log（运行产物）

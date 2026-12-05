@@ -38,6 +38,8 @@ def fresh_state() -> dict[str, Any]:
         "splits": [],
         "migrations": [],
         "investigations": [],
+        "mandates": [],
+        "matches": [],
         "ledger": [],
     }
 
