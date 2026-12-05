@@ -1,0 +1,266 @@
+{
+  "assertions": 23,
+  "failures": 0,
+  "schedule": {
+    "date": "2026-12-06",
+    "ok": true,
+    "fixed_box_ids": [
+      "TB-01",
+      "TB-02"
+    ],
+    "boxes": [
+      {
+        "box_id": "TB-01",
+        "type": "KIT-R",
+        "start_store_id": "ST-TB-BASE",
+        "earliest_departure_min": 480,
+        "earliest_departure": "08:00",
+        "segment_count": 1,
+        "fixed_segment_count": 1,
+        "is_fixed": true,
+        "segments": [
+          {
+            "key": "BRW:BRW-TB-DEMO-1",
+            "ref_type": "borrow",
+            "ref_id": "BRW-TB-DEMO-1",
+            "unit_index": 0,
+            "date": "2026-12-06",
+            "store_id": "ST-TB-SVC",
+            "start_min": 540,
+            "end_min": 660,
+            "type": "KIT-R",
+            "fixed": true,
+            "fixed_box": "TB-01",
+            "status": "active",
+            "note": "市场管理处独立借用（不占券/台位名额）",
+            "start": "09:00",
+            "end": "11:00",
+            "box_id": "TB-01",
+            "earliest_arrival_min": 525,
+            "earliest_arrival": "08:45",
+            "travel_minutes": 45,
+            "route": [
+              "ST-TB-BASE",
+              "ST-TB-SVC"
+            ],
+            "slack_min": 15,
+            "departure_after_use_min": 660,
+            "departure_after_use": "11:00"
+          }
+        ]
+      },
+      {
+        "box_id": "TB-02",
+        "type": "KIT-R",
+        "start_store_id": "ST-TB-SVC",
+        "earliest_departure_min": 480,
+        "earliest_departure": "08:00",
+        "segment_count": 1,
+        "fixed_segment_count": 1,
+        "is_fixed": true,
+        "segments": [
+          {
+            "key": "RES:RES-0001#0",
+            "ref_type": "reservation",
+            "ref_id": "RES-0001",
+            "unit_index": 0,
+            "date": "2026-12-06",
+            "store_id": "ST-TB-SVC",
+            "start_min": 540,
+            "end_min": 660,
+            "type": "KIT-R",
+            "fixed": true,
+            "fixed_box": "TB-02",
+            "voucher_id": "V-TB-DEMO",
+            "slot_id": "SL-TB-SVC-1206",
+            "status": "confirmed",
+            "note": "已确认服务上报的实际箱号",
+            "start": "09:00",
+            "end": "11:00",
+            "box_id": "TB-02",
+            "earliest_arrival_min": 480,
+            "earliest_arrival": "08:00",
+            "travel_minutes": 0,
+            "route": [
+              "ST-TB-SVC"
+            ],
+            "slack_min": 60,
+            "departure_after_use_min": 660,
+            "departure_after_use": "11:00"
+          }
+        ]
+      }
+    ],
+    "assignments": {},
+    "travel_matrix": {
+      "ST-TB-BASE": {
+        "ST-TB-BASE": 0,
+        "ST-TB-SVC": 45
+      },
+      "ST-TB-SVC": {
+        "ST-TB-BASE": null,
+        "ST-TB-SVC": 0
+      }
+    }
+  },
+  "day": {
+    "date": "2026-12-06",
+    "inventory": [
+      {
+        "id": "TBX-0001",
+        "created_at": "2026-12-05T18:38:29",
+        "updated_at": "2026-12-05T18:38:29",
+        "date": "2026-12-06",
+        "box_id": "TB-01",
+        "type": "KIT-R",
+        "start_store_id": "ST-TB-BASE",
+        "earliest_departure_min": 480,
+        "earliest_departure": "08:00",
+        "note": ""
+      },
+      {
+        "id": "TBX-0002",
+        "created_at": "2026-12-05T18:38:29",
+        "updated_at": "2026-12-05T18:38:29",
+        "date": "2026-12-06",
+        "box_id": "TB-02",
+        "type": "KIT-R",
+        "start_store_id": "ST-TB-SVC",
+        "earliest_departure_min": 480,
+        "earliest_departure": "08:00",
+        "note": ""
+      }
+    ],
+    "travel_times": [
+      {
+        "id": "TT-0001",
+        "created_at": "2026-12-05T18:38:29",
+        "updated_at": "2026-12-05T18:38:29",
+        "date": "2026-12-06",
+        "from_store_id": "ST-TB-BASE",
+        "to_store_id": "ST-TB-SVC",
+        "minutes": 45
+      }
+    ],
+    "borrows": [
+      {
+        "id": "BRW-TB-DEMO-1",
+        "date": "2026-12-06",
+        "toolbox_id": "TB-01",
+        "toolbox_type": "KIT-R",
+        "store_id": "ST-TB-SVC",
+        "store_name": "西市便民修补店",
+        "start": "09:00",
+        "end": "11:00",
+        "start_min": 540,
+        "end_min": 660,
+        "note": "市场管理处独立借用（不占券/台位名额）",
+        "status": "active",
+        "created_at": "2026-12-05T18:38:29",
+        "cancelled_at": null
+      }
+    ],
+    "schedule": {
+      "date": "2026-12-06",
+      "ok": true,
+      "fixed_box_ids": [
+        "TB-01",
+        "TB-02"
+      ],
+      "boxes": [
+        {
+          "box_id": "TB-01",
+          "type": "KIT-R",
+          "start_store_id": "ST-TB-BASE",
+          "earliest_departure_min": 480,
+          "earliest_departure": "08:00",
+          "segment_count": 1,
+          "fixed_segment_count": 1,
+          "is_fixed": true,
+          "segments": [
+            {
+              "key": "BRW:BRW-TB-DEMO-1",
+              "ref_type": "borrow",
+              "ref_id": "BRW-TB-DEMO-1",
+              "unit_index": 0,
+              "date": "2026-12-06",
+              "store_id": "ST-TB-SVC",
+              "start_min": 540,
+              "end_min": 660,
+              "type": "KIT-R",
+              "fixed": true,
+              "fixed_box": "TB-01",
+              "status": "active",
+              "note": "市场管理处独立借用（不占券/台位名额）",
+              "start": "09:00",
+              "end": "11:00",
+              "box_id": "TB-01",
+              "earliest_arrival_min": 525,
+              "earliest_arrival": "08:45",
+              "travel_minutes": 45,
+              "route": [
+                "ST-TB-BASE",
+                "ST-TB-SVC"
+              ],
+              "slack_min": 15,
+              "departure_after_use_min": 660,
+              "departure_after_use": "11:00"
+            }
+          ]
+        },
+        {
+          "box_id": "TB-02",
+          "type": "KIT-R",
+          "start_store_id": "ST-TB-SVC",
+          "earliest_departure_min": 480,
+          "earliest_departure": "08:00",
+          "segment_count": 1,
+          "fixed_segment_count": 1,
+          "is_fixed": true,
+          "segments": [
+            {
+              "key": "RES:RES-0001#0",
+              "ref_type": "reservation",
+              "ref_id": "RES-0001",
+              "unit_index": 0,
+              "date": "2026-12-06",
+              "store_id": "ST-TB-SVC",
+              "start_min": 540,
+              "end_min": 660,
+              "type": "KIT-R",
+              "fixed": true,
+              "fixed_box": "TB-02",
+              "voucher_id": "V-TB-DEMO",
+              "slot_id": "SL-TB-SVC-1206",
+              "status": "confirmed",
+              "note": "已确认服务上报的实际箱号",
+              "start": "09:00",
+              "end": "11:00",
+              "box_id": "TB-02",
+              "earliest_arrival_min": 480,
+              "earliest_arrival": "08:00",
+              "travel_minutes": 0,
+              "route": [
+                "ST-TB-SVC"
+              ],
+              "slack_min": 60,
+              "departure_after_use_min": 660,
+              "departure_after_use": "11:00"
+            }
+          ]
+        }
+      ],
+      "assignments": {},
+      "travel_matrix": {
+        "ST-TB-BASE": {
+          "ST-TB-BASE": 0,
+          "ST-TB-SVC": 45
+        },
+        "ST-TB-SVC": {
+          "ST-TB-BASE": null,
+          "ST-TB-SVC": 0
+        }
+      }
+    }
+  }
+}

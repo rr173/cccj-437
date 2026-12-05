@@ -43,9 +43,10 @@ from .rules import (
 from .state import State, now_iso
 from .advance import to_cents, from_cents
 from .advance_engine import AdvanceOps
+from .toolbox_engine import ToolboxOps, slot_toolbox_type
 
 
-class VoucherService(AdvanceOps):
+class VoucherService(ToolboxOps, AdvanceOps):
     def __init__(self, state: State | None = None):
         self.state = state or State()
 
@@ -457,6 +458,12 @@ class VoucherService(AdvanceOps):
             if not ev["ok"]:
                 raise Unprocessable(*(lambda f: (f["code"], f["message"], ev))(ev["failures"][0]))
             check_capacity(self.state, store, slot, qty)
+            # Toolbox scheduling gate: a slot declaring toolbox_type needs one
+            # matching box per benefit unit for the whole slot, reachable from
+            # the day's inventory/travel graph together with ALL existing
+            # commitments.  Failure raises before any id/row is created.
+            self.gate_reserve_toolbox(date=slot.get("date"), store_id=store["id"],
+                                      slot=slot, qty=qty)
 
             rid = self.state.next_id("RES")
             res = {
@@ -526,6 +533,11 @@ class VoucherService(AdvanceOps):
                                     "确认时份额已不足；待成交委托占用的份额不能用于确认服务",
                                     {"available": available, "requested": int(res["qty"])})
 
+            # Equipment-required slot: the store must report the actually used
+            # box id(s).  The pin plus every remaining commitment must fit one
+            # feasible day plan; only then are receipt/charge/payment written.
+            tb_pins = self.gate_confirm_toolbox(res, slot, body)
+
             receipt = self._write_receipt(
                 voucher=voucher, share=share, holding=holding, store=store, slot=slot,
                 qty=int(res["qty"]), rate=res["rate_snapshot"], signed_at=signed_at,
@@ -533,6 +545,19 @@ class VoucherService(AdvanceOps):
             res["status"] = "confirmed"
             res["confirmed_at"] = signed_at
             res["receipt_id"] = receipt["id"]
+            if tb_pins is not None:
+                # The actually used boxes and the slot interval are fixed with
+                # the confirmation and can never be reshuffled by later
+                # investigation corrections.
+                res["toolbox_type"] = slot_toolbox_type(slot)
+                res["toolbox_ids"] = tb_pins
+                res["toolbox_id"] = tb_pins[0]
+                res["toolbox_fixed_at"] = signed_at
+                receipt["toolbox_type"] = slot_toolbox_type(slot)
+                receipt["toolbox_ids"] = tb_pins
+                receipt["toolbox_id"] = tb_pins[0]
+                res["history"].append({"at": signed_at, "event": "toolbox_fixed",
+                                       "detail": f"实际使用箱号 {','.join(tb_pins)}，时段 {slot['date']} {slot['start']}-{slot['end']} 已固定"})
             res["history"].append({"at": signed_at, "event": "confirmed",
                                    "detail": f"服务签收 {receipt['id']}"})
             holding["consumed_units"] += int(res["qty"])
@@ -566,6 +591,11 @@ class VoucherService(AdvanceOps):
                 raise Unprocessable(*(lambda f: (f["code"], f["message"], ev))(ev["failures"][0]))
             qty = int(old["qty"])
             check_capacity(self.state, target_store, target_slot, qty)
+            # Toolbox judgement on the post-migration whole-day result: the old
+            # held demand is released and the new target demand is occupied.
+            # On failure the old reservation and its original occupancy stay
+            # exactly as they were (nothing has been written yet).
+            tb_plan = self.gate_migrate_toolbox(old, target_store, target_slot, qty)
 
             new_rid = self.state.next_id("RES")
             new_res = {
@@ -582,6 +612,8 @@ class VoucherService(AdvanceOps):
                 "status": "held",
                 "source": "migration",
                 "migrated_from": rid,
+                "toolbox_type": slot_toolbox_type(target_slot),
+                "toolbox_replan": ({"ok": True} if tb_plan is not None else None),
                 "receipt_id": None,
                 "created_at": now_iso(),
                 "confirmed_at": None,
@@ -949,10 +981,15 @@ class VoucherService(AdvanceOps):
                     "source": "supplementary_adoption",
                     "migrated_from": None,
                     "receipt_id": adopted["id"],
+                    # A supplementary report / investigation correction changes
+                    # verification and accounts only; it must never create new
+                    # toolbox occupancy or reshuffle the box actually used by
+                    # an earlier confirmed service (whose pin stays fixed).
+                    "toolbox_exempt": True,
                     "created_at": now_iso(),
                     "confirmed_at": adopted["signed_at"],
                     "history": [{"at": now_iso(), "event": "adopted_by_investigation",
-                                 "detail": f"调查 {inv_id} 采纳为有效回执"}],
+                                 "detail": f"调查 {inv_id} 采纳为有效回执；补报更正不新增工具箱占用"}],
                 }
                 self.state.data["reservations"].append(syn_res)
                 adopted["reservation_id"] = res_id
@@ -1508,6 +1545,7 @@ class VoucherService(AdvanceOps):
                 "matches": self.state.data["matches"],
                 "ledger": self.state.data["ledger"],
                 "advance_lending": self.advance_snapshot(),
+                "toolbox": self.toolbox_overview(),
                 "integrity": self.integrity_checks(),
             }
 
@@ -1575,6 +1613,13 @@ class VoucherService(AdvanceOps):
                                "recouped_cents": recouped,
                                "returned_cents": returned,
                                "store_repaid_cents": repaid})
+        # 8. Every registered business day's full commitment set has one feasible
+        #    toolbox arrangement (fixed borrows / confirmed boxes included).
+        for date, overview in self.toolbox_overview().items():
+            checks.append({"check": f"toolbox_schedule::{date}",
+                           "ok": bool(overview.get("ok")),
+                           "fixed_box_ids": overview.get("fixed_box_ids", []),
+                           "failures": overview.get("failures", [])})
         return checks
 
     def _advance_items_for(self, payment_id: str) -> list[dict]:

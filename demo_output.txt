@@ -2,9 +2,9 @@
 ==============================================================================
   跨乡镇市集联名券 · 共同补助结算 HTTP 全流程观察
 ==============================================================================
-服务地址: http://127.0.0.1:8017
+服务地址: http://127.0.0.1:8016
   ✅ 校验: HTTP 服务健康
-健康检查: {"status": "ok", "service": "cross-market-voucher-settlement", "collections": {"accounts": 0, "markets": 3, "stores": 8, "contracts": 2, "vouchers": 0, "holdings": 0, "sources": 0, "reservations": 0, "receipts": 0, "charges": 0, "payments": 0, "recoveries": 0, "splits": 0, "migrations": 0, "investigations": 0, "mandates": 0, "matches": 0, "ledger": 2, "lenders": 0, "lender_fundings": 0, "advances": 0, "advance_receipts": 0, "store_dues": 0, "store_repayments": 0, "payment_receipts": 0, "payment_receipt_ops": 0}}
+健康检查: {"status": "ok", "service": "cross-market-voucher-settlement", "collections": {"accounts": 0, "markets": 3, "stores": 8, "contracts": 2, "vouchers": 0, "holdings": 0, "sources": 0, "reservations": 0, "receipts": 0, "charges": 0, "payments": 0, "recoveries": 0, "splits": 0, "migrations": 0, "investigations": 0, "mandates": 0, "matches": 0, "ledger": 2, "lenders": 0, "lender_fundings": 0, "advances": 0, "advance_receipts": 0, "store_dues": 0, "store_repayments": 0, "payment_receipts": 0, "payment_receipt_ops": 0, "toolbox_inventory": 0, "travel_times": 0, "toolbox_borrows": 0}}
 
 ── 步骤 0：参考数据：市集 / 门店时段费率容量 / 商户出资合同（服务启动时播种）
 ──────────────────────────────────────────────────────────────────────────────

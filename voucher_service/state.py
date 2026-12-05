@@ -50,6 +50,10 @@ def fresh_state() -> dict[str, Any]:
         "store_repayments": [],
         "payment_receipts": [],
         "payment_receipt_ops": [],
+        # 移动工具箱调度（toolbox scheduling）——按营业日盘点
+        "toolbox_inventory": [],   # {id, date, box_id, type, start_store_id, earliest_departure}
+        "travel_times": [],         # {id, date, from_store_id, to_store_id, minutes} 有向
+        "toolbox_borrows": [],      # 不用券的独立借用，锁定具体箱号与时段
     }
 
 

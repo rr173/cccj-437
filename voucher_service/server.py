@@ -10,7 +10,7 @@ import argparse
 import json
 import logging
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from .engine import VoucherService
 from .errors import ServiceError
@@ -94,7 +94,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index") and method == "GET":
             return {
                 "service": "cross-market-voucher-settlement",
-                "description": "乡镇跨场联名券共同补助结算：拆份 / 预约占容 / 确认消耗 / 停业迁移 / 重复调查更正 / 担保账与追回挂起 / 应收补贴垫款",
+                "description": "乡镇跨场联名券共同补助结算：拆份 / 预约占容 / 确认消耗 / 停业迁移 / 重复调查更正 / 担保账与追回挂起 / 应收补贴垫款 / 移动工具箱调度",
                 "endpoints": [
                     "GET  /health", "GET  /report", "GET  /state", "GET  /ledger",
                     "POST /accounts", "GET /accounts",
@@ -122,6 +122,16 @@ class Handler(BaseHTTPRequestHandler):
                     "POST /payments/{pid}/receive",
                     "GET  /payments/{pid}/receipt", "GET /payment-receipts",
                     "POST /store-repayments", "GET /store-dues",
+                    "# 移动工具箱调度（按营业日盘点；时段可用 toolbox_type 声明设备要求）",
+                    "GET  /toolbox-days", "POST /toolbox-days",
+                    "GET  /toolbox-days/{date}",
+                    "POST /toolboxes", "GET /toolboxes?date=",
+                    "POST /toolbox-travel-times", "POST /travel-times",
+                    "GET  /travel-times?date=",
+                    "POST /toolbox-borrows", "GET /toolbox-borrows?date=",
+                    "POST /toolbox-borrows/{bid}/cancel",
+                    "GET  /toolbox-schedule?date=YYYY-MM-DD&box_id=",
+                    "GET  /toolbox-plan?date=   # /toolbox-schedule 别名",
                 ],
                 "demo": "bash scripts/run_demo.sh   # 重置数据并跑完整 HTTP 剧本",
                 "tests": "bash scripts/run_tests.sh",
@@ -197,6 +207,46 @@ class Handler(BaseHTTPRequestHandler):
             return svc.create_store_repayment(body)
         if path == "/store-dues" and method == "GET":
             return svc.list_store_dues()
+
+        # ---- 移动工具箱调度 ------------------------------------------------
+        qs = parse_qs(query)
+
+        def qparam(name: str) -> str | None:
+            values = qs.get(name)
+            return values[0] if values else None
+
+        if path == "/toolbox-days" and method == "GET":
+            return svc.list_toolbox_days()
+        if path == "/toolbox-days" and method == "POST":
+            return svc.register_toolbox_day(body)
+        if path in ("/toolbox-schedule", "/toolbox-plan", "/toolbox-arrangements",
+                    "/toolbox-timeline") and method == "GET":
+            date = qparam("date")
+            if not date:
+                raise ServiceError("TOOLBOX_DATE_REQUIRED",
+                                   "查询安排必须带 ?date=YYYY-MM-DD", 400)
+            return svc.toolbox_schedule(date, box_id=qparam("box_id"))
+        if path in ("/toolboxes", "/toolbox-inventory") and method == "GET":
+            return svc.list_toolboxes(qparam("date"))
+        if path in ("/toolboxes", "/toolbox-inventory") and method == "POST":
+            return svc.register_toolbox(body)
+        if path in ("/toolbox-travel-times", "/travel-times", "/toolbox-routes",
+                    "/toolbox-travel") and method == "GET":
+            return svc.list_travel_times(qparam("date"))
+        if path in ("/toolbox-travel-times", "/travel-times", "/toolbox-routes",
+                    "/toolbox-travel") and method == "POST":
+            return svc.register_travel_times(body)
+        if path in ("/toolbox-borrows", "/toolbox-loans") and method == "GET":
+            return svc.list_toolbox_borrows(qparam("date"))
+        if path in ("/toolbox-borrows", "/toolbox-loans") and method == "POST":
+            return svc.register_toolbox_borrow(body)
+
+        # /toolbox-borrows/{bid}/cancel, /toolbox-loans/{bid}/cancel and /toolbox-days/{date}
+        if len(parts) == 3 and parts[0] in ("toolbox-borrows", "toolbox-loans") \
+                and parts[2] == "cancel" and method == "POST":
+            return svc.cancel_toolbox_borrow(parts[1])
+        if len(parts) == 2 and parts[0] == "toolbox-days" and method == "GET":
+            return svc.toolbox_day_detail(parts[1])
 
         # /stores/{sid}/close and /stores/{sid}/payment-orders
         if len(parts) == 3 and parts[0] == "stores" and parts[2] == "close" and method == "POST":
